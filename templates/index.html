@@ -352,7 +352,21 @@
             text-align: center; 
             margin: 12px 0; 
         }
+        .gemini-key-panel {
+            background: #f7faf8;
+            border: 1px solid #cfe3d8;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: right;
+        }
+        .gemini-key-panel label { display: block; font-size: 12px; color: #166534; font-weight: 700; margin-bottom: 6px; }
+        .gemini-key-row { display: flex; gap: 8px; align-items: center; }
+        .gemini-key-row input { flex: 1; min-width: 0; border: 1px solid #b7d1c1; border-radius: 8px; padding: 9px 10px; direction: ltr; }
+        .gemini-key-note { color: #4b6355; font-size: 11px; line-height: 1.45; margin-top: 7px; }
+        .gemini-key-state { color: #166534; font-size: 11px; font-weight: 700; margin-top: 5px; }
         .extracted-form { background: #fdfbf7; border: 1px solid var(--gold-border); padding: 18px; border-radius: 14px; margin-top: 16px; display: none; }
+        .extracted-form .form-grid { display: flex; flex-direction: column; gap: 12px; }
 
         /* Budget Slider */
         .budget-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 700; color: var(--text-main); }
@@ -462,10 +476,21 @@
             </div>
 
             <div id="viewScan">
-                <p style="font-size: 13.5px; color: var(--text-muted);">סריקת מסמך וסיווג אוטומטי בעזרת מודל ה-Vision:</p>
+                <p style="font-size: 13.5px; color: var(--text-muted);">העלי קבלה או שובר זיכוי כדי למלא את הפרטים באופן אוטומטי.</p>
+                <div class="gemini-key-panel">
+                    <label for="geminiApiKey">מפתח Gemini API (אופציונלי לסריקת AI)</label>
+                    <div class="gemini-key-row">
+                        <input type="password" id="geminiApiKey" autocomplete="off" placeholder="הדביקי כאן את המפתח שלך">
+                        <button class="btn" type="button" onclick="saveGeminiKey()">שמור מקומית</button>
+                        <button class="btn" type="button" style="background:#6b7280;" onclick="clearGeminiKey()">נקה</button>
+                    </div>
+                    <div class="gemini-key-note">המפתח נשמר רק ב-localStorage בדפדפן שלך ונשלח ישירות ל-Google Gemini בעת סריקה. הוא לא נשלח לשרת של SPENDLY. אל תשמרי מפתח במחשב משותף.</div>
+                    <div class="gemini-key-state" id="geminiKeyState"></div>
+                </div>
                 <div class="upload-dropzone">
                     <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleFileUpload()">
                     <button class="btn" onclick="document.getElementById('fileInput').click()">בחר תמונה מהמחשב</button>
+                    <div class="ocr-status" id="ocrStatus" aria-live="polite"></div>
                     
                     <div style="margin: 12px 0 8px 0; font-size: 12px; color: var(--gold-deep); font-weight: 600;">או הפעילי פענוח דמו מהיר בלייב:</div>
                     <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
@@ -476,7 +501,7 @@
 
                 <div class="extracted-form" id="extractedForm">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <strong style="color: var(--gold-deep); font-size: 13.5px;">⚡ פוענח בהצלחה על ידי SPENDLY Vision:</strong>
+                        <strong style="color: var(--gold-deep); font-size: 13.5px;">הפרטים זוהו בהצלחה:</strong>
                         <span id="docTypeTag" class="badge"></span>
                     </div>
 
@@ -645,10 +670,15 @@
     </div>
 </div>
 
+<script type="module">
+    import { GoogleGenAI } from 'https://cdn.jsdelivr.net/npm/@google/genai@2.17.1/+esm';
+    window.GoogleGenAI = GoogleGenAI;
+</script>
 <script>
     const EXPENSES_STORAGE_KEY = 'spendly_white_expenses';
     const INCOMES_STORAGE_KEY = 'spendly_white_incomes';
     const TOTAL_BUDGET_STORAGE_KEY = 'spendly_total_budget_limit';
+    const GEMINI_API_KEY_STORAGE_KEY = 'spendly_gemini_api_key';
     
     const DEFAULT_TOTAL_BUDGET = 4500;
 
@@ -667,6 +697,11 @@
     document.getElementById('incomeDate').value = todayStr;
 
     window.onload = function() {
+        const storedGeminiKey = localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY);
+        if (storedGeminiKey) {
+            document.getElementById('geminiApiKey').value = storedGeminiKey;
+            document.getElementById('geminiKeyState').innerText = 'מפתח שמור מקומית בדפדפן.';
+        }
         if (!localStorage.getItem(EXPENSES_STORAGE_KEY)) {
             const initialExpenses = [
                 { id: 1, store: 'שופרסל דיל', date: '2026-08-18', amount: 482.30, cat: 'סופרמרקט' },
@@ -752,24 +787,109 @@
         }
     }
 
-    function handleFileUpload() {
+    function saveGeminiKey() {
+        const key = document.getElementById('geminiApiKey').value.trim();
+        if (!key) {
+            clearGeminiKey();
+            return;
+        }
+        localStorage.setItem(GEMINI_API_KEY_STORAGE_KEY, key);
+        document.getElementById('geminiKeyState').innerText = 'המפתח נשמר מקומית בלבד; הוא לא נשלח לשרת SPENDLY.';
+    }
+
+    function clearGeminiKey() {
+        localStorage.removeItem(GEMINI_API_KEY_STORAGE_KEY);
+        document.getElementById('geminiApiKey').value = '';
+        document.getElementById('geminiKeyState').innerText = 'המפתח נמחק מהדפדפן.';
+    }
+
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function getGeminiReceiptSchema() {
+        return {
+            type: 'OBJECT',
+            properties: {
+                date: { type: 'STRING', description: 'Transaction date translated to ISO YYYY-MM-DD, or null if unavailable.' },
+                vendor: { type: 'STRING', description: 'Vendor or merchant name exactly as printed in the image. Do not translate, transliterate, or correct it.' },
+                amount: { type: 'NUMBER', description: 'Positive transaction amount in the document currency.' },
+                currency: { type: 'STRING', description: 'Currency code such as ILS, USD, or EUR.' },
+                transaction_type: { type: 'STRING', enum: ['expense', 'payback'] },
+                category: { type: 'STRING', description: 'Short English category, for example groceries, transport, dining, shopping, bills, or other.' },
+                confidence: { type: 'NUMBER', description: 'Confidence from 0 to 1.' }
+            },
+            required: ['date', 'vendor', 'amount', 'currency', 'transaction_type', 'category', 'confidence']
+        };
+    }
+
+    async function extractReceiptWithGemini(file, apiKey) {
+        if (!window.GoogleGenAI) throw new Error('Gemini SDK did not load from the CDN.');
+        const ai = new window.GoogleGenAI({ apiKey });
+        const imageData = await fileToBase64(file);
+        const response = await ai.models.generateContent({
+            model: 'gemini-3.1-flash-lite-preview',
+            contents: [{
+                role: 'user',
+                parts: [
+                    { text: 'Act as a receipt OCR system. Read this image in Hebrew or English. Return only the requested JSON. Translate the date to ISO format and translate category and transaction classification to English, but preserve the vendor name exactly as printed: do not translate, transliterate, or correct the vendor name. Extract the total price and currency, and classify it as expense when money was charged or payback when it is a refund, credit, return, or זיכוי. Use null for an unavailable date, amount 0 only when no amount can be found, and do not invent values.' },
+                    { inlineData: { mimeType: file.type || 'image/jpeg', data: imageData } }
+                ]
+            }],
+            config: {
+                responseMimeType: 'application/json',
+                responseSchema: getGeminiReceiptSchema(),
+                temperature: 0
+            }
+        });
+        const text = response.text || '';
+        if (!text) throw new Error('Gemini returned an empty response.');
+        return JSON.parse(text.replace(/^```json\s*|\s*```$/g, '').trim());
+    }
+
+    function applyGeminiReceipt(receipt) {
+        const isPayback = receipt.transaction_type === 'payback';
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(receipt.date || '') ? receipt.date : todayStr;
+        const categoryMap = {
+            groceries: 'סופרמרקט', transport: 'תחבורה ודלק', dining: 'מזון ומסעדות',
+            shopping: 'קניות וביגוד', bills: 'חשבונות', other: 'שונות'
+        };
+        document.getElementById('aiDocType').value = isPayback ? 'refund' : 'expense';
+        document.getElementById('aiStore').value = receipt.vendor || '';
+        document.getElementById('aiDate').value = date;
+        document.getElementById('aiAmount').value = Number(receipt.amount) > 0 ? receipt.amount : '';
+        document.getElementById('aiCat').value = categoryMap[(receipt.category || '').toLowerCase()] || (isPayback ? 'קניות וביגוד' : 'שונות');
+        document.getElementById('docTypeTag').innerText = isPayback ? 'זוהה: Payback (+)' : 'זוהה: Expense (-)';
+        document.getElementById('docTypeTag').className = isPayback ? 'badge badge-refund' : 'badge';
+        document.getElementById('extractedForm').style.display = 'block';
+        console.log('Gemini receipt OCR result:', receipt);
+    }
+
+    async function handleFileUpload() {
         const file = document.getElementById('fileInput').files[0];
         if (!file) return;
 
-        const name = file.name.toLowerCase();
-        const isRefund = name.includes('זיכוי') || name.includes('refund') || name.includes('credit') || name.includes('החזר');
-        const matchNumber = name.match(/\d+[\.,]?\d*/);
-        const extractedAmount = matchNumber ? parseFloat(matchNumber[0].replace(',', '.')) : 149.90;
-
-        document.getElementById('aiDocType').value = isRefund ? 'refund' : 'expense';
-        document.getElementById('aiStore').value = file.name.split('.')[0];
-        document.getElementById('aiDate').value = todayStr;
-        document.getElementById('aiAmount').value = extractedAmount;
-        document.getElementById('aiCat').value = isRefund ? "קניות וביגוד" : "סופרמרקט";
-        
-        document.getElementById('docTypeTag').innerText = isRefund ? "זוהה: שובר זיכוי (+)" : "זוהה: קבלת חיוב (-)";
-        document.getElementById('docTypeTag').className = isRefund ? "badge badge-refund" : "badge";
-        document.getElementById('extractedForm').style.display = 'block';
+        const status = document.getElementById('ocrStatus');
+        const apiKey = document.getElementById('geminiApiKey').value.trim() || localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY);
+        document.getElementById('extractedForm').style.display = 'none';
+        if (!apiKey) {
+            status.innerText = 'הזיני מפתח Gemini API כדי להפעיל סריקת AI. המפתח נשמר מקומית בלבד.';
+            return;
+        }
+        status.innerText = 'מנתחת את המסמך וממלאת את הפרטים...';
+        try {
+            const receipt = await extractReceiptWithGemini(file, apiKey);
+            applyGeminiReceipt(receipt);
+            status.innerText = 'הפענוח הושלם. בדקי את הפרטים לפני השמירה.';
+        } catch (error) {
+            console.error('Gemini OCR failed:', error);
+            status.innerText = 'סריקת Gemini נכשלה. בדקי את המפתח, ההרשאות וחיבור האינטרנט.';
+        }
     }
 
     function saveExtractedDocument() {
