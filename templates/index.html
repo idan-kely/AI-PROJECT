@@ -34,6 +34,71 @@
         }
         .container { max-width: 1140px; margin: 0 auto; }
         
+        /* Alert Banner */
+        .alert-banner {
+            display: none;
+            background: #fff1f2;
+            border: 1.5px solid #fecdd3;
+            border-right: 5px solid #e11d48;
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: #9f1239;
+            font-size: 14px;
+            font-weight: 700;
+            animation: pulseAlert 2s infinite;
+        }
+        @keyframes pulseAlert {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.2); }
+            50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+        }
+
+        /* Modal Overlay for Budget Exceeded */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 28px 24px;
+            max-width: 440px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid var(--accent-rose);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-icon {
+            font-size: 46px;
+            margin-bottom: 12px;
+        }
+        .modal-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--accent-rose);
+            margin-bottom: 8px;
+        }
+        .modal-desc {
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
         /* Clean Luxury Header */
         header { 
             display: flex; 
@@ -47,7 +112,7 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03); 
         }
 
-        /* Exact SPENDLY Logo Reproduction */
+        /* SPENDLY Logo */
         .brand-wrapper { display: flex; align-items: center; gap: 12px; direction: ltr; }
         .logo-box {
             display: flex;
@@ -72,6 +137,151 @@
             box-shadow: 0 8px 24px rgba(201, 147, 62, 0.12); 
         }
 
+        /* Master Total Budget Card */
+        .master-budget-box {
+            background: #fdfbf7;
+            border: 1.5px solid var(--gold-primary);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(201, 147, 62, 0.08);
+        }
+        .master-budget-box.exceeded {
+            border-color: var(--accent-rose);
+            background: #fff5f5;
+        }
+
+        /* Financial AI Insights & Advice Box */
+        .insights-card {
+            background: linear-gradient(145deg, #faf8f2 0%, #f4eee1 100%);
+            border: 1px solid var(--gold-border);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+        .insights-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold-deep);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .insight-item {
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 10px;
+            line-height: 1.5;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .insight-item:last-child { margin-bottom: 0; }
+
+        .insight-savings-box {
+            background: #ffffff;
+            border-right: 4px solid var(--gold-primary);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-top: 6px;
+            border: 1px solid rgba(201, 147, 62, 0.25);
+            border-right-width: 4px;
+        }
+
+        /* Donut Chart Layout */
+        .chart-wrapper {
+            background: #fdfbf7;
+            border: 1px solid var(--gold-border);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .chart-header {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold-deep);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .chart-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .donut-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .donut-chart {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            transition: background 0.4s ease;
+        }
+        .donut-hole {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: #fdfbf7;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .donut-hole-val {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .donut-hole-lbl {
+            font-size: 9.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .chart-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 160px;
+        }
+        .legend-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+        .legend-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #374151;
+            font-weight: 500;
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+        .legend-val {
+            font-weight: 700;
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
         /* KPIs */
         .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
         .kpi-card { position: relative; overflow: hidden; border-top: 3px solid var(--card-border, var(--gold-primary)); }
@@ -87,8 +297,8 @@
         }
         .val-forecast { color: var(--gold-deep); --card-border: var(--gold-deep); }
 
-        .grid-top { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; margin-bottom: 24px; }
-        @media(max-width: 850px) { .grid-top { grid-template-columns: 1fr; } }
+        .grid-top { display: grid; grid-template-columns: 1.25fr 1.25fr; gap: 20px; margin-bottom: 24px; }
+        @media(max-width: 920px) { .grid-top { grid-template-columns: 1fr; } }
         
         /* Gold Tabs */
         .tab-container { display: flex; gap: 6px; background: #fdfbf7; padding: 5px; border-radius: 12px; margin-bottom: 20px; border: 1px solid var(--gold-border); }
@@ -102,7 +312,7 @@
         .tab-btn.active-income { background: var(--accent-green); color: #ffffff; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25); }
 
         /* Forms */
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 16px 0; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 16px 0; }
         .form-group label { display: block; font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
         .form-group input, .form-group select { 
             width: 100%; 
@@ -138,17 +348,41 @@
             border: 2px dashed var(--gold-border); 
             background: #fdfbf7; 
             border-radius: 14px; 
-            padding: 24px; 
+            padding: 22px; 
             text-align: center; 
             margin: 12px 0; 
         }
         .extracted-form { background: #fdfbf7; border: 1px solid var(--gold-border); padding: 18px; border-radius: 14px; margin-top: 16px; display: none; }
 
-        /* Budget Bars */
-        .budget-item { margin-bottom: 16px; }
-        .budget-header { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; font-weight: 600; color: var(--text-main); }
-        .progress-bar-bg { width: 100%; height: 8px; background: #f0ede6; border-radius: 999px; overflow: hidden; }
-        .progress-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+        /* Budget Slider */
+        .budget-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 700; color: var(--text-main); }
+        .progress-bar-bg { width: 100%; height: 8px; background: #e8e4da; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+        .progress-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+        
+        .slider-wrapper { display: flex; align-items: center; gap: 10px; }
+        .slider-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+        .budget-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 5px;
+            background: #dcd7cb;
+            outline: none;
+            cursor: pointer;
+        }
+        .budget-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--gold-primary);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.15s;
+        }
+        .budget-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
 
         /* Tables */
         table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
@@ -162,11 +396,25 @@
 </head>
 <body>
 
+<!-- Interactive Popup Modal for Exceeded Budget -->
+<div class="modal-overlay" id="exceededModal">
+    <div class="modal-card">
+        <div class="modal-icon">🚨</div>
+        <div class="modal-title">התרעת חריגה מהתקציב!</div>
+        <div class="modal-desc" id="modalDescText">
+            ההוצאה שהזנת חורגת מיעד התקציב הכולל שהגדרת לחודש זה.
+        </div>
+        <button class="btn" style="width: 100%; background: var(--accent-rose);" onclick="closeExceededModal()">הבנתי, תודה</button>
+    </div>
+</div>
+
 <div class="container">
+    <!-- Exceeded Alert Banner -->
+    <div class="alert-banner" id="globalAlertBanner"></div>
+
     <header>
         <div class="brand-wrapper">
             <div class="logo-box">
-                <!-- Exact SPENDLY Logo from uploaded image -->
                 <svg viewBox="0 0 240 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="goldTextGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -175,12 +423,9 @@
                             <stop offset="100%" stop-color="#936217" />
                         </linearGradient>
                     </defs>
-                    <!-- SP Letters -->
                     <text x="5" y="60" font-family="'Cinzel', serif" font-weight="900" font-size="70" fill="url(#goldTextGrad)" letter-spacing="1">SP</text>
-                    <!-- Upward Black Growth Arrow Crossing SP -->
                     <polyline points="8,54 36,44 56,53 90,32 148,15" stroke="#1c1918" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
                     <polygon points="144,8 158,12 148,22" fill="#1c1918"/>
-                    <!-- SPENDLY Wordmark -->
                     <text x="24" y="90" font-family="'Cinzel', serif" font-weight="800" font-size="20" fill="url(#goldTextGrad)" letter-spacing="4">SPENDLY</text>
                 </svg>
             </div>
@@ -208,6 +453,7 @@
     </div>
 
     <div class="grid-top">
+        <!-- Action Center -->
         <div class="card">
             <div class="tab-container">
                 <button class="tab-btn active" id="tabScanBtn" onclick="switchActionTab('scan')">⚡ סריקת מסמך (AI)</button>
@@ -330,18 +576,53 @@
             </div>
         </div>
 
+        <!-- Master Target, AI Insights & Expenses Donut Chart -->
         <div class="card">
-            <h3 style="font-size: 15px; font-weight: 700; color: var(--gold-deep); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                <span>🎯</span> יעדי תקציב חודשיים
-            </h3>
-            <div id="budgetBarsContainer"></div>
+            <!-- Master Overall Budget Slider Only -->
+            <div class="master-budget-box" id="masterBudgetBox">
+                <div class="budget-header">
+                    <span style="font-size:14px; font-weight:800;">👑 יעד תקציב חודשי כולל</span>
+                    <span id="masterBudgetText" style="font-family:'Plus Jakarta Sans', sans-serif;">₪0 / ₪0 (0%)</span>
+                </div>
+                <div class="progress-bar-bg" style="height:10px;">
+                    <div class="progress-bar-fill" id="masterBudgetBar" style="width: 0%; background: var(--gold-gradient);"></div>
+                </div>
+                <div class="slider-wrapper">
+                    <span class="slider-label">שנה יעד כולל:</span>
+                    <input type="range" class="budget-slider" id="masterBudgetSlider" min="1000" max="20000" step="250" 
+                           oninput="updateTotalBudget(this.value)">
+                    <span id="masterBudgetDisplay" style="font-size:13px; font-weight:bold; color:var(--gold-deep); min-width:65px; text-align:left;">₪0</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Insights & Tips Box -->
+            <div class="insights-card">
+                <div class="insights-title">💡 ניתוח פיננסי וטיפים חכמים (AI)</div>
+                <div id="insightsContainer"></div>
+            </div>
+
+            <!-- Expenses Breakdown Donut Chart -->
+            <div class="chart-wrapper">
+                <div class="chart-header">📊 חלוקת הוצאות לפי קטגוריות</div>
+                <div class="chart-body">
+                    <div class="donut-container">
+                        <div class="donut-chart" id="expensesDonutChart"></div>
+                        <div class="donut-hole">
+                            <span class="donut-hole-val" id="donutTotalVal">₪0</span>
+                            <span class="donut-hole-lbl">סך הכל</span>
+                        </div>
+                    </div>
+                    <div class="chart-legend" id="chartLegendContainer"></div>
+                </div>
+            </div>
         </div>
     </div>
 
+    <!-- Tables (Sorted by Date Descending) -->
     <div class="card">
         <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-            <button class="tab-btn active" id="tblTabExpense" onclick="switchTableTab('expenses')">📋 טבלת הוצאות</button>
-            <button class="tab-btn" id="tblTabIncome" onclick="switchTableTab('incomes')">💰 טבלת הכנסות וזיכויים</button>
+            <button class="tab-btn active" id="tblTabExpense" onclick="switchTableTab('expenses')">📋 טבלת הוצאות (לפי תאריך)</button>
+            <button class="tab-btn" id="tblTabIncome" onclick="switchTableTab('incomes')">💰 טבלת הכנסות וזיכויים (לפי תאריך)</button>
         </div>
 
         <div id="tableExpensesWrapper">
@@ -367,17 +648,21 @@
 <script>
     const EXPENSES_STORAGE_KEY = 'spendly_white_expenses';
     const INCOMES_STORAGE_KEY = 'spendly_white_incomes';
+    const TOTAL_BUDGET_STORAGE_KEY = 'spendly_total_budget_limit';
     
-    const CATEGORY_BUDGETS = {
-        'סופרמרקט': 1200,
-        'מזון ומסעדות': 800,
-        'קניות וביגוד': 600,
-        'תחבורה ודלק': 500,
-        'חשבונות': 1000,
-        'שונות': 500
+    const DEFAULT_TOTAL_BUDGET = 4500;
+
+    const CATEGORY_COLORS = {
+        'סופרמרקט': '#c9933e',
+        'מזון ומסעדות': '#f59e0b',
+        'קניות וביגוד': '#8b5cf6',
+        'תחבורה ודלק': '#0284c7',
+        'חשבונות': '#64748b',
+        'שונות': '#10b981'
     };
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
     document.getElementById('manualExpenseDate').value = todayStr;
     document.getElementById('incomeDate').value = todayStr;
 
@@ -397,13 +682,34 @@
             localStorage.setItem(INCOMES_STORAGE_KEY, JSON.stringify(initialIncomes));
         }
 
+        if (!localStorage.getItem(TOTAL_BUDGET_STORAGE_KEY)) {
+            localStorage.setItem(TOTAL_BUDGET_STORAGE_KEY, DEFAULT_TOTAL_BUDGET.toString());
+        }
+
         renderDashboard();
     };
 
     function getExpenses() { return JSON.parse(localStorage.getItem(EXPENSES_STORAGE_KEY) || '[]'); }
     function getIncomes() { return JSON.parse(localStorage.getItem(INCOMES_STORAGE_KEY) || '[]'); }
-    function saveExpenses(exp) { localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(exp)); renderDashboard(); }
-    function saveIncomesList(inc) { localStorage.setItem(INCOMES_STORAGE_KEY, JSON.stringify(inc)); renderDashboard(); }
+    function getTotalBudget() { return parseInt(localStorage.getItem(TOTAL_BUDGET_STORAGE_KEY) || DEFAULT_TOTAL_BUDGET); }
+    
+    function saveExpenses(exp, checkAlert = false) { 
+        localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(exp)); 
+        renderDashboard(checkAlert); 
+    }
+    function saveIncomesList(inc) { 
+        localStorage.setItem(INCOMES_STORAGE_KEY, JSON.stringify(inc)); 
+        renderDashboard(); 
+    }
+
+    function updateTotalBudget(newVal) {
+        localStorage.setItem(TOTAL_BUDGET_STORAGE_KEY, newVal.toString());
+        renderDashboard();
+    }
+
+    function closeExceededModal() {
+        document.getElementById('exceededModal').style.display = 'none';
+    }
 
     function switchActionTab(tab) {
         document.getElementById('viewScan').style.display = tab === 'scan' ? 'block' : 'none';
@@ -480,12 +786,12 @@
         if (docType === 'expense') {
             const cat = document.getElementById('aiCat').value;
             const exp = getExpenses();
-            exp.unshift({ id: Date.now(), store, date, amount, cat });
-            saveExpenses(exp);
+            exp.push({ id: Date.now(), store, date, amount, cat });
+            saveExpenses(exp, true);
             switchTableTab('expenses');
         } else {
             const inc = getIncomes();
-            inc.unshift({ id: Date.now(), source: store, date, amount, cat: 'זיכוי / החזר', isRefund: true });
+            inc.push({ id: Date.now(), source: store, date, amount, cat: 'זיכוי / החזר', isRefund: true });
             saveIncomesList(inc);
             switchTableTab('incomes');
         }
@@ -493,11 +799,16 @@
         document.getElementById('extractedForm').style.display = 'none';
     }
 
-    function renderDashboard() {
+    function renderDashboard(checkAlert = false) {
         const expenses = getExpenses();
         const incomes = getIncomes();
+        const totalBudgetLimit = getTotalBudget();
 
-        // 1. Expenses Table
+        // Sort both by date descending (Newest first)
+        expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+        incomes.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        // 1. Expenses Table & Totals
         const expenseTbody = document.getElementById('txTableBody');
         expenseTbody.innerHTML = '';
         let totalExpenses = 0;
@@ -511,7 +822,7 @@
             expenseTbody.innerHTML += `
                 <tr>
                     <td><strong>${item.store}</strong></td>
-                    <td>${item.date}</td>
+                    <td style="color:#4b5563; font-weight:500;">${item.date}</td>
                     <td><span class="badge">${item.cat}</span></td>
                     <td style="font-weight:bold; color:var(--accent-rose);">-₪${item.amount.toFixed(2)}</td>
                     <td><button class="btn-delete" onclick="deleteExpense(${item.id})">מחק</button></td>
@@ -530,7 +841,7 @@
             incomeTbody.innerHTML += `
                 <tr>
                     <td><strong>${item.source}</strong></td>
-                    <td>${item.date}</td>
+                    <td style="color:#4b5563; font-weight:500;">${item.date}</td>
                     <td><span class="${badgeClass}">${item.cat}</span></td>
                     <td style="font-weight:bold; color:var(--accent-green);">+₪${item.amount.toFixed(2)}</td>
                     <td><button class="btn-delete" onclick="deleteIncome(${item.id})">מחק</button></td>
@@ -550,35 +861,148 @@
         const forecastNetSavings = totalIncomes - estimatedEndMonthExpenses;
         const forecastElem = document.getElementById('kpiForecast');
         forecastElem.innerText = (forecastNetSavings >= 0 ? '₪' : '-₪') + Math.abs(forecastNetSavings).toFixed(2);
-        forecastElem.style.color = forecastNetSavings >= 0 ? varColor('gold-deep', '#a67222') : 'var(--accent-rose)';
+        forecastElem.style.color = forecastNetSavings >= 0 ? '#a67222' : 'var(--accent-rose)';
 
-        // 4. Budget Progress Bars
-        const budgetContainer = document.getElementById('budgetBarsContainer');
-        budgetContainer.innerHTML = '';
-        for (const [category, limit] of Object.entries(CATEGORY_BUDGETS)) {
-            const spent = catTotals[category] || 0;
-            const percent = Math.min(100, Math.round((spent / limit) * 100));
+        // 4. Master Total Budget Management & Exceeded Alert (Banner + Modal Popup)
+        const isExceeded = totalExpenses > totalBudgetLimit;
+        const alertBanner = document.getElementById('globalAlertBanner');
+        alertBanner.style.display = isExceeded ? 'block' : 'none';
+        
+        if (isExceeded) {
+            const diff = (totalExpenses - totalBudgetLimit).toFixed(2);
+            alertBanner.innerHTML = `⚠️ <strong>התרעת חריגה מתקציב:</strong> סך כל ההוצאות שלך (₪${totalExpenses.toFixed(2)}) חרג ב-₪${diff} מהיעד החודשי הכולל (₪${totalBudgetLimit})!`;
             
-            let barColor = 'linear-gradient(90deg, #d8a452, #ba8330)';
-            if (percent > 75 && percent <= 100) barColor = 'linear-gradient(90deg, #f59e0b, #fbbf24)';
-            if (percent > 100 || spent > limit) barColor = 'linear-gradient(90deg, #fb7185, #e11d48)';
+            // Trigger Modal Popup on screen when user adds an expense that exceeds budget
+            if (checkAlert) {
+                document.getElementById('modalDescText').innerHTML = `
+                    ההוצאה שהוספת זה עתה העלתה את סך ההוצאות ל-<strong>₪${totalExpenses.toFixed(2)}</strong>.<br>
+                    חרגת ב-<strong>₪${diff}</strong> מעבר ליעד התקציב הכולל שהגדרת (₪${totalBudgetLimit}).
+                `;
+                document.getElementById('exceededModal').style.display = 'flex';
+            }
+        }
 
-            budgetContainer.innerHTML += `
-                <div class="budget-item">
-                    <div class="budget-header">
-                        <span>${category}</span>
-                        <span style="font-family:'Plus Jakarta Sans', sans-serif;">₪${spent.toFixed(0)} / ₪${limit} (${percent}%)</span>
+        const masterBox = document.getElementById('masterBudgetBox');
+        if (isExceeded) masterBox.classList.add('exceeded');
+        else masterBox.classList.remove('exceeded');
+
+        const masterPercent = Math.min(100, Math.round((totalExpenses / (totalBudgetLimit || 1)) * 100));
+        document.getElementById('masterBudgetText').innerText = `₪${totalExpenses.toFixed(0)} / ₪${totalBudgetLimit} (${masterPercent}%)`;
+        
+        const masterBar = document.getElementById('masterBudgetBar');
+        masterBar.style.width = `${masterPercent}%`;
+        masterBar.style.background = isExceeded ? 'linear-gradient(90deg, #fb7185, #e11d48)' : 'linear-gradient(90deg, #d8a452, #ba8330)';
+        
+        document.getElementById('masterBudgetSlider').value = totalBudgetLimit;
+        document.getElementById('masterBudgetDisplay').innerText = `₪${totalBudgetLimit}`;
+
+        // 5. Generate Dynamic Financial Insights & Tips
+        renderInsights(totalExpenses, totalBudgetLimit, catTotals, totalIncomes);
+
+        // 6. Render Expenses Donut Chart & Legend
+        renderExpensesDonut(totalExpenses, catTotals);
+    }
+
+    function renderExpensesDonut(total, catTotals) {
+        const donut = document.getElementById('expensesDonutChart');
+        const legend = document.getElementById('chartLegendContainer');
+        document.getElementById('donutTotalVal').innerText = `₪${total.toFixed(0)}`;
+
+        if (total === 0) {
+            donut.style.background = '#e5e7eb';
+            legend.innerHTML = '<div style="font-size:12px; color:#9ca3af;">אין הוצאות להצגה החודש</div>';
+            return;
+        }
+
+        let gradientParts = [];
+        let accumulatedPercent = 0;
+        let legendHtml = '';
+
+        for (const [category, amount] of Object.entries(catTotals)) {
+            if (amount > 0) {
+                const percent = (amount / total) * 100;
+                const nextPercent = accumulatedPercent + percent;
+                const color = CATEGORY_COLORS[category] || '#cbd5e1';
+
+                gradientParts.push(`${color} ${accumulatedPercent}% ${nextPercent}%`);
+                accumulatedPercent = nextPercent;
+
+                legendHtml += `
+                    <div class="legend-row">
+                        <span class="legend-label">
+                            <span class="legend-dot" style="background:${color};"></span>
+                            ${category}
+                        </span>
+                        <span class="legend-val">₪${amount.toFixed(0)} (${Math.round(percent)}%)</span>
                     </div>
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" style="width: ${percent}%; background: ${barColor};"></div>
-                    </div>
+                `;
+            }
+        }
+
+        donut.style.background = `conic-gradient(${gradientParts.join(', ')})`;
+        legend.innerHTML = legendHtml;
+    }
+
+    function renderInsights(spent, limit, catTotals, incomes) {
+        const container = document.getElementById('insightsContainer');
+        const diff = limit - spent;
+        const currentDay = today.getDate();
+        const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        const daysRemaining = Math.max(1, daysInMonth - currentDay);
+        
+        // Find Highest Expense Category
+        let topCat = 'שונות';
+        let maxVal = 0;
+        for (const [cat, val] of Object.entries(catTotals)) {
+            if (val > maxVal) { maxVal = val; topCat = cat; }
+        }
+
+        let itemsHtml = '';
+
+        if (diff < 0) {
+            itemsHtml += `
+                <div class="insight-item">
+                    <span>🚨</span>
+                    <div><strong>חריגה מהיעד:</strong> הוצאת <strong>₪${Math.abs(diff).toFixed(0)}</strong> מעבר לתקציב. מומלץ להקפיא הוצאות שאינן חיוניות עד סוף החודש.</div>
+                </div>
+            `;
+        } else {
+            const dailySafeSpend = (diff / daysRemaining).toFixed(0);
+            itemsHtml += `
+                <div class="insight-item">
+                    <span>🎯</span>
+                    <div><strong>סטטוס יעד:</strong> נותרו לך עוד <strong>₪${diff.toFixed(0)}</strong> לניצול החודש. תקציב יומי מומלץ עד סוף החודש (${daysRemaining} ימים): <strong>₪${dailySafeSpend} ליום</strong>.</div>
                 </div>
             `;
         }
-    }
 
-    function varColor(name, fallback) {
-        return getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim() || fallback;
+        if (maxVal > 0) {
+            const potentialMonthlySaving = (maxVal * 0.15).toFixed(0);
+            const potentialAnnualSaving = (potentialMonthlySaving * 12).toLocaleString();
+
+            itemsHtml += `
+                <div class="insight-item">
+                    <span>📊</span>
+                    <div><strong>מוקד הוצאה מרכזי:</strong> רוב התקציב החודש הופנה ל-<strong>${topCat}</strong> (₪${maxVal.toFixed(0)}).</div>
+                </div>
+                <div class="insight-item insight-savings-box">
+                    <span>💡</span>
+                    <div><strong>תובנת חיסכון מההרגלים שלך:</strong> צמצום של 15% בלבד בהוצאות על <em>${topCat}</em> יחסוך לך כ-<strong>₪${potentialMonthlySaving} החודש</strong>, ויצטבר לחיסכון שנתי מרשים של <strong>₪${potentialAnnualSaving}</strong>!</div>
+                </div>
+            `;
+        }
+
+        if (incomes > 0) {
+            const savingsRate = Math.max(0, Math.round(((incomes - spent) / incomes) * 100));
+            itemsHtml += `
+                <div class="insight-item">
+                    <span>💰</span>
+                    <div><strong>שיעור חיסכון משוער:</strong> כרגע את שומרת על <strong>${savingsRate}%</strong> מהכנסותייך לחיסכון נקי.</div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = itemsHtml;
     }
 
     function saveIncome() {
@@ -589,7 +1013,7 @@
 
         if (!source || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
         const inc = getIncomes();
-        inc.unshift({ id: Date.now(), source, date, amount, cat, isRefund: cat === 'החזר/זיכוי' });
+        inc.push({ id: Date.now(), source, date, amount, cat, isRefund: cat === 'החזר/זיכוי' });
         saveIncomesList(inc);
         document.getElementById('incomeSource').value = '';
         document.getElementById('incomeAmount').value = '';
@@ -604,8 +1028,8 @@
 
         if (!store || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
         const exp = getExpenses();
-        exp.unshift({ id: Date.now(), store, date, amount, cat });
-        saveExpenses(exp);
+        exp.push({ id: Date.now(), store, date, amount, cat });
+        saveExpenses(exp, true);
         document.getElementById('manualStore').value = '';
         document.getElementById('manualExpenseAmount').value = '';
         switchTableTab('expenses');
