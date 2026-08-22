@@ -53,6 +53,52 @@
             50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
         }
 
+        /* Modal Overlay for Budget Exceeded */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 28px 24px;
+            max-width: 440px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid var(--accent-rose);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-icon {
+            font-size: 46px;
+            margin-bottom: 12px;
+        }
+        .modal-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--accent-rose);
+            margin-bottom: 8px;
+        }
+        .modal-desc {
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
         /* Clean Luxury Header */
         header { 
             display: flex; 
@@ -132,6 +178,16 @@
             gap: 8px;
         }
         .insight-item:last-child { margin-bottom: 0; }
+
+        .insight-savings-box {
+            background: #ffffff;
+            border-right: 4px solid var(--gold-primary);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-top: 6px;
+            border: 1px solid rgba(201, 147, 62, 0.25);
+            border-right-width: 4px;
+        }
 
         /* Donut Chart Layout */
         .chart-wrapper {
@@ -340,6 +396,18 @@
 </head>
 <body>
 
+<!-- Interactive Popup Modal for Exceeded Budget -->
+<div class="modal-overlay" id="exceededModal">
+    <div class="modal-card">
+        <div class="modal-icon">🚨</div>
+        <div class="modal-title">התרעת חריגה מהתקציב!</div>
+        <div class="modal-desc" id="modalDescText">
+            ההוצאה שהזנת חורגת מיעד התקציב הכולל שהגדרת לחודש זה.
+        </div>
+        <button class="btn" style="width: 100%; background: var(--accent-rose);" onclick="closeExceededModal()">הבנתי, תודה</button>
+    </div>
+</div>
+
 <div class="container">
     <!-- Exceeded Alert Banner -->
     <div class="alert-banner" id="globalAlertBanner"></div>
@@ -510,7 +578,7 @@
 
         <!-- Master Target, AI Insights & Expenses Donut Chart -->
         <div class="card">
-            <!-- 1. Master Overall Budget Slider Only -->
+            <!-- Master Overall Budget Slider Only -->
             <div class="master-budget-box" id="masterBudgetBox">
                 <div class="budget-header">
                     <span style="font-size:14px; font-weight:800;">👑 יעד תקציב חודשי כולל</span>
@@ -527,13 +595,13 @@
                 </div>
             </div>
 
-            <!-- 2. Dynamic Insights & Tips Box -->
+            <!-- Dynamic Insights & Tips Box -->
             <div class="insights-card">
                 <div class="insights-title">💡 ניתוח פיננסי וטיפים חכמים (AI)</div>
                 <div id="insightsContainer"></div>
             </div>
 
-            <!-- 3. Expenses Breakdown Donut Chart -->
+            <!-- Expenses Breakdown Donut Chart -->
             <div class="chart-wrapper">
                 <div class="chart-header">📊 חלוקת הוצאות לפי קטגוריות</div>
                 <div class="chart-body">
@@ -625,12 +693,22 @@
     function getIncomes() { return JSON.parse(localStorage.getItem(INCOMES_STORAGE_KEY) || '[]'); }
     function getTotalBudget() { return parseInt(localStorage.getItem(TOTAL_BUDGET_STORAGE_KEY) || DEFAULT_TOTAL_BUDGET); }
     
-    function saveExpenses(exp) { localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(exp)); renderDashboard(); }
-    function saveIncomesList(inc) { localStorage.setItem(INCOMES_STORAGE_KEY, JSON.stringify(inc)); renderDashboard(); }
+    function saveExpenses(exp, checkAlert = false) { 
+        localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(exp)); 
+        renderDashboard(checkAlert); 
+    }
+    function saveIncomesList(inc) { 
+        localStorage.setItem(INCOMES_STORAGE_KEY, JSON.stringify(inc)); 
+        renderDashboard(); 
+    }
 
     function updateTotalBudget(newVal) {
         localStorage.setItem(TOTAL_BUDGET_STORAGE_KEY, newVal.toString());
         renderDashboard();
+    }
+
+    function closeExceededModal() {
+        document.getElementById('exceededModal').style.display = 'none';
     }
 
     function switchActionTab(tab) {
@@ -708,12 +786,12 @@
         if (docType === 'expense') {
             const cat = document.getElementById('aiCat').value;
             const exp = getExpenses();
-            exp.unshift({ id: Date.now(), store, date, amount, cat });
-            saveExpenses(exp);
+            exp.push({ id: Date.now(), store, date, amount, cat });
+            saveExpenses(exp, true);
             switchTableTab('expenses');
         } else {
             const inc = getIncomes();
-            inc.unshift({ id: Date.now(), source: store, date, amount, cat: 'זיכוי / החזר', isRefund: true });
+            inc.push({ id: Date.now(), source: store, date, amount, cat: 'זיכוי / החזר', isRefund: true });
             saveIncomesList(inc);
             switchTableTab('incomes');
         }
@@ -721,7 +799,7 @@
         document.getElementById('extractedForm').style.display = 'none';
     }
 
-    function renderDashboard() {
+    function renderDashboard(checkAlert = false) {
         const expenses = getExpenses();
         const incomes = getIncomes();
         const totalBudgetLimit = getTotalBudget();
@@ -785,12 +863,23 @@
         forecastElem.innerText = (forecastNetSavings >= 0 ? '₪' : '-₪') + Math.abs(forecastNetSavings).toFixed(2);
         forecastElem.style.color = forecastNetSavings >= 0 ? '#a67222' : 'var(--accent-rose)';
 
-        // 4. Master Total Budget Management & Exceeded Alert
+        // 4. Master Total Budget Management & Exceeded Alert (Banner + Modal Popup)
         const isExceeded = totalExpenses > totalBudgetLimit;
         const alertBanner = document.getElementById('globalAlertBanner');
         alertBanner.style.display = isExceeded ? 'block' : 'none';
+        
         if (isExceeded) {
-            alertBanner.innerHTML = `⚠️ <strong>התרעת חריגה מתקציב:</strong> סך כל ההוצאות שלך (₪${totalExpenses.toFixed(2)}) חרג ב-₪${(totalExpenses - totalBudgetLimit).toFixed(2)} מהיעד החודשי הכולל (₪${totalBudgetLimit})!`;
+            const diff = (totalExpenses - totalBudgetLimit).toFixed(2);
+            alertBanner.innerHTML = `⚠️ <strong>התרעת חריגה מתקציב:</strong> סך כל ההוצאות שלך (₪${totalExpenses.toFixed(2)}) חרג ב-₪${diff} מהיעד החודשי הכולל (₪${totalBudgetLimit})!`;
+            
+            // Trigger Modal Popup on screen when user adds an expense that exceeds budget
+            if (checkAlert) {
+                document.getElementById('modalDescText').innerHTML = `
+                    ההוצאה שהוספת זה עתה העלתה את סך ההוצאות ל-<strong>₪${totalExpenses.toFixed(2)}</strong>.<br>
+                    חרגת ב-<strong>₪${diff}</strong> מעבר ליעד התקציב הכולל שהגדרת (₪${totalBudgetLimit}).
+                `;
+                document.getElementById('exceededModal').style.display = 'flex';
+            }
         }
 
         const masterBox = document.getElementById('masterBudgetBox');
@@ -888,10 +977,17 @@
         }
 
         if (maxVal > 0) {
+            const potentialMonthlySaving = (maxVal * 0.15).toFixed(0);
+            const potentialAnnualSaving = (potentialMonthlySaving * 12).toLocaleString();
+
             itemsHtml += `
                 <div class="insight-item">
                     <span>📊</span>
-                    <div><strong>מוקד הוצאה מרכזי:</strong> הקטגוריה המובילה החודש היא <strong>${topCat}</strong> (₪${maxVal.toFixed(0)}). שימי לב לסעיף זה כדי לשמור על קצב חיסכון גבוה.</div>
+                    <div><strong>מוקד הוצאה מרכזי:</strong> רוב התקציב החודש הופנה ל-<strong>${topCat}</strong> (₪${maxVal.toFixed(0)}).</div>
+                </div>
+                <div class="insight-item insight-savings-box">
+                    <span>💡</span>
+                    <div><strong>תובנת חיסכון מההרגלים שלך:</strong> צמצום של 15% בלבד בהוצאות על <em>${topCat}</em> יחסוך לך כ-<strong>₪${potentialMonthlySaving} החודש</strong>, ויצטבר לחיסכון שנתי מרשים של <strong>₪${potentialAnnualSaving}</strong>!</div>
                 </div>
             `;
         }
@@ -933,7 +1029,7 @@
         if (!store || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
         const exp = getExpenses();
         exp.push({ id: Date.now(), store, date, amount, cat });
-        saveExpenses(exp);
+        saveExpenses(exp, true);
         document.getElementById('manualStore').value = '';
         document.getElementById('manualExpenseAmount').value = '';
         switchTableTab('expenses');
