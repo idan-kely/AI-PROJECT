@@ -3,303 +3,616 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartSpend AI - דשבורד הוצאות וחיזוי חכם</title>
-    <!-- Chart.js CDN ליצירת גרפים -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>SPENDLY - ניהול תקציב, קבלות וזיכויים</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-        body { background: #f1f5f9; color: #1e293b; padding: 20px; line-height: 1.5; }
-        .container { max-width: 1050px; margin: 0 auto; }
+        :root {
+            --bg-body: #ffffff;
+            --surface-white: #ffffff;
+            --gold-primary: #c9933e;
+            --gold-deep: #a67222;
+            --gold-gradient: linear-gradient(135deg, #d8a452 0%, #ba8330 50%, #946318 100%);
+            --gold-soft-bg: rgba(201, 147, 62, 0.08);
+            --gold-border: rgba(201, 147, 62, 0.28);
+            --border-light: #ecefe9;
+
+            --accent-green: #059669;
+            --accent-rose: #e11d48;
+            --text-main: #1e1b18;
+            --text-muted: #6b7280;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Rubik', sans-serif; }
+        body { 
+            background: #ffffff;
+            color: var(--text-main); 
+            padding: 24px 16px; 
+            line-height: 1.5; 
+            min-height: 100vh;
+        }
+        .container { max-width: 1140px; margin: 0 auto; }
         
-        header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 18px 24px; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .logo { font-size: 22px; font-weight: 800; color: #4f46e5; display: flex; align-items: center; gap: 8px; }
+        /* Clean Luxury Header */
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: var(--surface-white);
+            padding: 14px 28px; 
+            border-radius: 16px; 
+            border: 1px solid var(--gold-border); 
+            margin-bottom: 24px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03); 
+        }
+
+        /* Exact SPENDLY Logo Reproduction */
+        .brand-wrapper { display: flex; align-items: center; gap: 12px; direction: ltr; }
+        .logo-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease;
+        }
+        .logo-box:hover { transform: scale(1.03); }
+        .logo-box svg { width: 140px; height: 50px; }
+
+        /* Pure White Cards */
+        .card { 
+            background: var(--surface-white); 
+            padding: 24px; 
+            border-radius: 16px; 
+            border: 1px solid var(--gold-border); 
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03); 
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+        .card:hover { 
+            border-color: var(--gold-primary);
+            box-shadow: 0 8px 24px rgba(201, 147, 62, 0.12); 
+        }
+
+        /* KPIs */
+        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .kpi-card { position: relative; overflow: hidden; border-top: 3px solid var(--card-border, var(--gold-primary)); }
+        .card-title { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+        .card-val { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 27px; font-weight: 800; }
+        .val-income { color: var(--accent-green); --card-border: var(--accent-green); }
+        .val-spent { color: var(--accent-rose); --card-border: var(--accent-rose); }
+        .val-balance { 
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            --card-border: var(--gold-primary);
+        }
+        .val-forecast { color: var(--gold-deep); --card-border: var(--gold-deep); }
+
+        .grid-top { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; margin-bottom: 24px; }
+        @media(max-width: 850px) { .grid-top { grid-template-columns: 1fr; } }
         
-        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .card { background: white; padding: 20px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .card-title { font-size: 13px; color: #64748b; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; }
-        .card-val { font-size: 26px; font-weight: bold; }
-        .val-spent { color: #e11d48; }
-        .val-budget { color: #059669; }
-        .val-forecast { color: #4f46e5; }
+        /* Gold Tabs */
+        .tab-container { display: flex; gap: 6px; background: #fdfbf7; padding: 5px; border-radius: 12px; margin-bottom: 20px; border: 1px solid var(--gold-border); }
+        .tab-btn { flex: 1; background: none; border: none; font-size: 13px; font-weight: 600; color: var(--text-muted); padding: 9px 12px; border-radius: 9px; cursor: pointer; transition: all 0.2s; }
+        .tab-btn.active { 
+            background: var(--gold-gradient); 
+            color: #ffffff; 
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(201, 147, 62, 0.25); 
+        }
+        .tab-btn.active-income { background: var(--accent-green); color: #ffffff; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25); }
+
+        /* Forms */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 16px 0; }
+        .form-group label { display: block; font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+        .form-group input, .form-group select { 
+            width: 100%; 
+            background: #ffffff; 
+            border: 1px solid #dcdad3; 
+            color: var(--text-main); 
+            padding: 10px 12px; 
+            border-radius: 10px; 
+            font-size: 13.5px; 
+            outline: none; 
+            transition: all 0.2s; 
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--gold-primary); box-shadow: 0 0 0 3px rgba(201, 147, 62, 0.15); }
+
+        /* Buttons */
+        .btn { 
+            background: var(--gold-gradient); 
+            color: #ffffff; 
+            border: none; 
+            padding: 11px 20px; 
+            border-radius: 10px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            font-size: 13.5px; 
+            transition: all 0.2s; 
+            box-shadow: 0 4px 12px rgba(201, 147, 62, 0.2);
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(201, 147, 62, 0.3); }
+        .btn-income { background: #059669; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2); }
+        .btn-refund { background: #0284c7; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2); }
         
-        .grid-main { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
-        @media(max-width: 768px) { .grid-main { grid-template-columns: 1fr; } }
-        
-        /* Upload Area */
-        .upload-dropzone { border: 2px dashed #818cf8; background: #f5f3ff; border-radius: 12px; padding: 25px; text-align: center; margin: 15px 0; }
-        .btn { background: #4f46e5; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: background 0.2s; }
-        .btn:hover { background: #4338ca; }
-        .btn-success { background: #059669; }
-        .btn-success:hover { background: #047857; }
-        
-        /* AI Assistant */
-        .ai-box { background: linear-gradient(135deg, #1e1b4b, #312e81); color: white; border-radius: 14px; padding: 20px; }
-        .ai-tip { background: rgba(255,255,255,0.1); padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; border-right: 3px solid #fbbf24; }
-        
-        /* Extracted form */
-        .extracted-form { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 15px; border-radius: 10px; margin-top: 15px; display: none; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0; }
-        .form-group label { display: block; font-size: 11px; color: #065f46; font-weight: bold; margin-bottom: 4px; }
-        .form-group input, .form-group select { width: 100%; padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
-        
-        /* Table */
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-        th, td { padding: 12px 10px; text-align: right; border-bottom: 1px solid #f1f5f9; }
-        th { background: #f8fafc; color: #64748b; font-weight: 600; }
-        .badge { background: #e0e7ff; color: #4338ca; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
-        .btn-delete { color: #e11d48; background: none; border: none; cursor: pointer; font-size: 12px; font-weight: bold; }
+        .upload-dropzone { 
+            border: 2px dashed var(--gold-border); 
+            background: #fdfbf7; 
+            border-radius: 14px; 
+            padding: 24px; 
+            text-align: center; 
+            margin: 12px 0; 
+        }
+        .extracted-form { background: #fdfbf7; border: 1px solid var(--gold-border); padding: 18px; border-radius: 14px; margin-top: 16px; display: none; }
+
+        /* Budget Bars */
+        .budget-item { margin-bottom: 16px; }
+        .budget-header { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; font-weight: 600; color: var(--text-main); }
+        .progress-bar-bg { width: 100%; height: 8px; background: #f0ede6; border-radius: 999px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+        th, td { padding: 14px 12px; text-align: right; border-bottom: 1px solid #f0ede6; }
+        th { color: var(--text-muted); font-weight: 600; font-size: 12.5px; }
+        tr:hover td { background: #fdfbf7; }
+        .badge { background: rgba(201, 147, 62, 0.12); color: var(--gold-deep); border: 1px solid var(--gold-border); padding: 4px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; }
+        .badge-refund { background: rgba(2, 132, 199, 0.1); color: #0284c7; border-color: rgba(2, 132, 199, 0.25); }
+        .btn-delete { color: var(--accent-rose); background: none; border: none; cursor: pointer; font-size: 12.5px; font-weight: 600; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <!-- Header -->
     <header>
-        <div class="logo">⚡ SmartSpend AI</div>
-        <div style="font-size: 13px; color: #64748b; font-weight: 500;">דשבורד מעקב חכם וחיזוי תקציב</div>
+        <div class="brand-wrapper">
+            <div class="logo-box">
+                <!-- Exact SPENDLY Logo from uploaded image -->
+                <svg viewBox="0 0 240 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldTextGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ddaa57" />
+                            <stop offset="50%" stop-color="#be8733" />
+                            <stop offset="100%" stop-color="#936217" />
+                        </linearGradient>
+                    </defs>
+                    <!-- SP Letters -->
+                    <text x="5" y="60" font-family="'Cinzel', serif" font-weight="900" font-size="70" fill="url(#goldTextGrad)" letter-spacing="1">SP</text>
+                    <!-- Upward Black Growth Arrow Crossing SP -->
+                    <polyline points="8,54 36,44 56,53 90,32 148,15" stroke="#1c1918" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polygon points="144,8 158,12 148,22" fill="#1c1918"/>
+                    <!-- SPENDLY Wordmark -->
+                    <text x="24" y="90" font-family="'Cinzel', serif" font-weight="800" font-size="20" fill="url(#goldTextGrad)" letter-spacing="4">SPENDLY</text>
+                </svg>
+            </div>
+        </div>
+        <div style="font-size: 13px; color: var(--gold-deep); font-weight: 600;">ניהול תקציב, קבלות וחיזוי חכם</div>
     </header>
 
-    <!-- Top KPIs -->
     <div class="kpis">
-        <div class="card">
-            <div class="card-title">סך הוצאות מצטבר</div>
+        <div class="card kpi-card">
+            <div class="card-title">סך הכנסות וזיכויים</div>
+            <div class="card-val val-income" id="kpiIncome">₪0.00</div>
+        </div>
+        <div class="card kpi-card">
+            <div class="card-title">סך הוצאות החודש</div>
             <div class="card-val val-spent" id="kpiSpent">₪0.00</div>
         </div>
-        <div class="card">
-            <div class="card-title">תקציב יעד נותר (מתוך ₪5,000)</div>
-            <div class="card-val val-budget" id="kpiRemaining">₪5,000.00</div>
+        <div class="card kpi-card">
+            <div class="card-title">מאזן נוכחי (נטו לחיסכון)</div>
+            <div class="card-val val-balance" id="kpiBalance">₪0.00</div>
         </div>
-        <div class="card">
-            <div class="card-title">תחזית AI לסגירת חודש</div>
+        <div class="card kpi-card">
+            <div class="card-title">תחזית חיסכון לסוף חודש</div>
             <div class="card-val val-forecast" id="kpiForecast">₪0.00</div>
         </div>
     </div>
 
-    <!-- Main Workspace -->
-    <div class="grid-main">
-        <!-- Scan / Manual Add -->
+    <div class="grid-top">
         <div class="card">
-            <h3 style="font-size: 16px; font-weight: bold;">📷 סריקת קבלה והזנה אוטומטית ב-AI</h3>
-            <p style="font-size: 13px; color: #64748b; margin-top: 2px;">העלי תמונת קבלה או השתמשי בהדמיית המודל</p>
-
-            <div class="upload-dropzone">
-                <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleFileUpload()">
-                <button class="btn" onclick="document.getElementById('fileInput').click()">בחר תמונת קבלה מהמחשב</button>
-                <div style="margin: 8px 0; font-size: 12px; color: #64748b;">או</div>
-                <button class="btn btn-success" onclick="simulateVisionModel()">הדגם פענוח קבלת "כספרית" (Live Demo)</button>
+            <div class="tab-container">
+                <button class="tab-btn active" id="tabScanBtn" onclick="switchActionTab('scan')">⚡ סריקת מסמך (AI)</button>
+                <button class="tab-btn" id="tabManualExpenseBtn" onclick="switchActionTab('manualExpense')">💸 הוספת הוצאה</button>
+                <button class="tab-btn" id="tabIncomeBtn" onclick="switchActionTab('income')">💰 הוספת הכנסה</button>
             </div>
 
-            <!-- Form shown after AI analysis -->
-            <div class="extracted-form" id="extractedForm">
-                <strong style="color: #065f46; font-size: 13px;">✅ פוענח בהצלחה על ידי Vision Model:</strong>
+            <div id="viewScan">
+                <p style="font-size: 13.5px; color: var(--text-muted);">סריקת מסמך וסיווג אוטומטי בעזרת מודל ה-Vision:</p>
+                <div class="upload-dropzone">
+                    <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleFileUpload()">
+                    <button class="btn" onclick="document.getElementById('fileInput').click()">בחר תמונה מהמחשב</button>
+                    
+                    <div style="margin: 12px 0 8px 0; font-size: 12px; color: var(--gold-deep); font-weight: 600;">או הפעילי פענוח דמו מהיר בלייב:</div>
+                    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn" style="background:#1c1918;" onclick="simulateVision('expense')">קבלת חיוב ("כספרית" ₪250)</button>
+                        <button class="btn btn-refund" onclick="simulateVision('refund')">שובר זיכוי ("זארה זיכוי" ₪180)</button>
+                    </div>
+                </div>
+
+                <div class="extracted-form" id="extractedForm">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <strong style="color: var(--gold-deep); font-size: 13.5px;">⚡ פוענח בהצלחה על ידי SPENDLY Vision:</strong>
+                        <span id="docTypeTag" class="badge"></span>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>סיווג מסמך:</label>
+                            <select id="aiDocType">
+                                <option value="expense">קבלה / חשבונית (הוצאה)</option>
+                                <option value="refund">שובר זיכוי / החזר (הכנסה)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>בית עסק / כותרת:</label>
+                            <input type="text" id="aiStore">
+                        </div>
+                        <div class="form-group">
+                            <label>תאריך:</label>
+                            <input type="date" id="aiDate">
+                        </div>
+                        <div class="form-group">
+                            <label>סכום (₪):</label>
+                            <input type="number" step="0.01" id="aiAmount">
+                        </div>
+                        <div class="form-group">
+                            <label>קטגוריה:</label>
+                            <select id="aiCat">
+                                <option value="סופרמרקט">סופרמרקט</option>
+                                <option value="תחבורה ודלק">תחבורה ודלק</option>
+                                <option value="מזון ומסעדות">מזון ומסעדות</option>
+                                <option value="קניות וביגוד">קניות וביגוד</option>
+                                <option value="חשבונות">חשבונות</option>
+                                <option value="שונות">שונות</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-income" style="width: 100%; margin-top: 4px;" onclick="saveExtractedDocument()">+ אשר ושמור בדשבורד</button>
+                </div>
+            </div>
+
+            <div id="viewManualExpense" style="display: none;">
+                <p style="font-size: 13.5px; color: var(--text-muted);">הזנת הוצאה חדשה באופן ידני</p>
                 <div class="form-grid">
                     <div class="form-group">
                         <label>בית עסק:</label>
-                        <input type="text" id="inStore">
+                        <input type="text" id="manualStore" placeholder="שם העסק">
                     </div>
                     <div class="form-group">
                         <label>תאריך:</label>
-                        <input type="date" id="inDate">
+                        <input type="date" id="manualExpenseDate">
                     </div>
                     <div class="form-group">
                         <label>סכום (₪):</label>
-                        <input type="number" step="0.1" id="inAmount">
+                        <input type="number" step="0.01" id="manualExpenseAmount" placeholder="0.00">
                     </div>
                     <div class="form-group">
                         <label>קטגוריה:</label>
-                        <select id="inCat">
+                        <select id="manualExpenseCat">
                             <option value="סופרמרקט">סופרמרקט</option>
                             <option value="תחבורה ודלק">תחבורה ודלק</option>
                             <option value="מזון ומסעדות">מזון ומסעדות</option>
+                            <option value="קניות וביגוד">קניות וביגוד</option>
                             <option value="חשבונות">חשבונות</option>
                             <option value="שונות">שונות</option>
                         </select>
                     </div>
                 </div>
-                <button class="btn btn-success" onclick="saveExtractedExpense()">+ אשר ושמור במסד הנתונים</button>
-            </div>
-        </div>
-
-        <!-- AI Forecast & Tips -->
-        <div class="ai-box">
-            <h3 style="font-size: 16px; font-weight: bold; margin-bottom: 6px;">🤖 סוכן התובנות והחיזוי</h3>
-            <p style="font-size: 12px; color: #c7d2fe;">ניתוח צריכה והמלצות חיסכון אוטונומיות</p>
-
-            <div class="ai-tip" id="aiAdvice1">
-                <strong>💡 קצב הוצאות חודשי:</strong>
-                <span id="forecastText">הזיני קבלות לקבלת תחזית חודשית מותאמת.</span>
+                <button class="btn" style="width: 100%; margin-top: 5px;" onclick="saveManualExpense()">+ הוסף הוצאה</button>
             </div>
 
-            <div class="ai-tip" style="border-right-color: #f43f5e;">
-                <strong>⚠️ המלצת התייעלות:</strong>
-                <span id="savingsTip">מעקב רציף מונע חריגה ממוצעת של כ-12% בתקציב החודשי.</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Chart & Table -->
-    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
-        <div class="card" style="display: flex; flex-direction: column; align-items: center;">
-            <h3 style="font-size: 14px; font-weight: bold; align-self: flex-start; margin-bottom: 15px;">התפלגות לפי קטגוריות</h3>
-            <div style="width: 200px; height: 200px;">
-                <canvas id="categoryChart"></canvas>
+            <div id="viewIncome" style="display: none;">
+                <p style="font-size: 13.5px; color: var(--text-muted);">הזנת הכנסה חודשית</p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>מקור הכנסה:</label>
+                        <input type="text" id="incomeSource" placeholder="משכורת / מילגה">
+                    </div>
+                    <div class="form-group">
+                        <label>תאריך:</label>
+                        <input type="date" id="incomeDate">
+                    </div>
+                    <div class="form-group">
+                        <label>סכום (₪):</label>
+                        <input type="number" step="0.01" id="incomeAmount" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>קטגוריה:</label>
+                        <select id="incomeCat">
+                            <option value="משכורת">משכורת</option>
+                            <option value="מילגה">מילגה</option>
+                            <option value="עבודה נוספת">עבודה נוספת</option>
+                            <option value="החזר/זיכוי">החזר / זיכוי</option>
+                            <option value="אחר">אחר</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-income" style="width: 100%; margin-top: 5px;" onclick="saveIncome()">+ הוסף הכנסה</button>
             </div>
         </div>
 
         <div class="card">
-            <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">📋 היסטוריית הוצאות (נשמר ב-LocalStorage)</h3>
+            <h3 style="font-size: 15px; font-weight: 700; color: var(--gold-deep); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                <span>🎯</span> יעדי תקציב חודשיים
+            </h3>
+            <div id="budgetBarsContainer"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <button class="tab-btn active" id="tblTabExpense" onclick="switchTableTab('expenses')">📋 טבלת הוצאות</button>
+            <button class="tab-btn" id="tblTabIncome" onclick="switchTableTab('incomes')">💰 טבלת הכנסות וזיכויים</button>
+        </div>
+
+        <div id="tableExpensesWrapper">
             <table>
                 <thead>
-                    <tr>
-                        <th>בית עסק</th>
-                        <th>תאריך</th>
-                        <th>קטגוריה</th>
-                        <th>סכום</th>
-                        <th>פעולות</th>
-                    </tr>
+                    <tr><th>בית עסק</th><th>תאריך</th><th>קטגוריה</th><th>סכום</th><th>פעולות</th></tr>
                 </thead>
                 <tbody id="txTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="tableIncomesWrapper" style="display: none;">
+            <table>
+                <thead>
+                    <tr><th>מקור / בית עסק</th><th>תאריך</th><th>סוג</th><th>סכום</th><th>פעולות</th></tr>
+                </thead>
+                <tbody id="incomeTableBody"></tbody>
             </table>
         </div>
     </div>
 </div>
 
 <script>
-    const STORAGE_KEY = 'smartspend_expenses_data';
-    const MONTHLY_BUDGET = 5000;
-    let chartInstance = null;
+    const EXPENSES_STORAGE_KEY = 'spendly_white_expenses';
+    const INCOMES_STORAGE_KEY = 'spendly_white_incomes';
+    
+    const CATEGORY_BUDGETS = {
+        'סופרמרקט': 1200,
+        'מזון ומסעדות': 800,
+        'קניות וביגוד': 600,
+        'תחבורה ודלק': 500,
+        'חשבונות': 1000,
+        'שונות': 500
+    };
 
-    // 1. Initial Load from LocalStorage
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('manualExpenseDate').value = todayStr;
+    document.getElementById('incomeDate').value = todayStr;
+
     window.onload = function() {
-        if (!localStorage.getItem(STORAGE_KEY)) {
-            // הנתונים הראשוניים לדוגמה
-            const initialData = [
+        if (!localStorage.getItem(EXPENSES_STORAGE_KEY)) {
+            const initialExpenses = [
                 { id: 1, store: 'שופרסל דיל', date: '2026-08-18', amount: 482.30, cat: 'סופרמרקט' },
                 { id: 2, store: 'דלק פז', date: '2026-08-15', amount: 220.00, cat: 'תחבורה ודלק' }
             ];
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(initialData));
+            localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(initialExpenses));
         }
-        initChart();
+
+        if (!localStorage.getItem(INCOMES_STORAGE_KEY)) {
+            const initialIncomes = [
+                { id: 101, source: 'משכורת חודשית', date: '2026-08-01', amount: 6500.00, cat: 'משכורת' }
+            ];
+            localStorage.setItem(INCOMES_STORAGE_KEY, JSON.stringify(initialIncomes));
+        }
+
         renderDashboard();
     };
 
-    function getExpenses() {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    function getExpenses() { return JSON.parse(localStorage.getItem(EXPENSES_STORAGE_KEY) || '[]'); }
+    function getIncomes() { return JSON.parse(localStorage.getItem(INCOMES_STORAGE_KEY) || '[]'); }
+    function saveExpenses(exp) { localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(exp)); renderDashboard(); }
+    function saveIncomesList(inc) { localStorage.setItem(INCOMES_STORAGE_KEY, JSON.stringify(inc)); renderDashboard(); }
+
+    function switchActionTab(tab) {
+        document.getElementById('viewScan').style.display = tab === 'scan' ? 'block' : 'none';
+        document.getElementById('viewManualExpense').style.display = tab === 'manualExpense' ? 'block' : 'none';
+        document.getElementById('viewIncome').style.display = tab === 'income' ? 'block' : 'none';
+
+        document.getElementById('tabScanBtn').className = 'tab-btn' + (tab === 'scan' ? ' active' : '');
+        document.getElementById('tabManualExpenseBtn').className = 'tab-btn' + (tab === 'manualExpense' ? ' active' : '');
+        document.getElementById('tabIncomeBtn').className = 'tab-btn' + (tab === 'income' ? ' active-income' : '');
     }
 
-    function saveExpenses(expenses) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
-        renderDashboard();
+    function switchTableTab(tab) {
+        document.getElementById('tableExpensesWrapper').style.display = tab === 'expenses' ? 'block' : 'none';
+        document.getElementById('tableIncomesWrapper').style.display = tab === 'incomes' ? 'block' : 'none';
+
+        document.getElementById('tblTabExpense').className = 'tab-btn' + (tab === 'expenses' ? ' active' : '');
+        document.getElementById('tblTabIncome').className = 'tab-btn' + (tab === 'incomes' ? ' active-income' : '');
     }
 
-    // 2. Render Dashboard (Stats, Table, Chart)
+    function simulateVision(type) {
+        const form = document.getElementById('extractedForm');
+        form.style.display = 'block';
+
+        if (type === 'expense') {
+            document.getElementById('aiDocType').value = 'expense';
+            document.getElementById('aiStore').value = "כספרית - ג'יי. פי. טרייד";
+            document.getElementById('aiDate').value = todayStr;
+            document.getElementById('aiAmount').value = "250.00";
+            document.getElementById('aiCat').value = "שונות";
+            document.getElementById('docTypeTag').innerText = "זוהה: קבלת חיוב (-)";
+            document.getElementById('docTypeTag').className = "badge";
+        } else {
+            document.getElementById('aiDocType').value = 'refund';
+            document.getElementById('aiStore').value = "זארה ישראל - שובר זיכוי";
+            document.getElementById('aiDate').value = todayStr;
+            document.getElementById('aiAmount').value = "180.00";
+            document.getElementById('aiCat').value = "קניות וביגוד";
+            document.getElementById('docTypeTag').innerText = "זוהה: שובר זיכוי (+)";
+            document.getElementById('docTypeTag').className = "badge badge-refund";
+        }
+    }
+
+    function handleFileUpload() {
+        const file = document.getElementById('fileInput').files[0];
+        if (!file) return;
+
+        const name = file.name.toLowerCase();
+        const isRefund = name.includes('זיכוי') || name.includes('refund') || name.includes('credit') || name.includes('החזר');
+        const matchNumber = name.match(/\d+[\.,]?\d*/);
+        const extractedAmount = matchNumber ? parseFloat(matchNumber[0].replace(',', '.')) : 149.90;
+
+        document.getElementById('aiDocType').value = isRefund ? 'refund' : 'expense';
+        document.getElementById('aiStore').value = file.name.split('.')[0];
+        document.getElementById('aiDate').value = todayStr;
+        document.getElementById('aiAmount').value = extractedAmount;
+        document.getElementById('aiCat').value = isRefund ? "קניות וביגוד" : "סופרמרקט";
+        
+        document.getElementById('docTypeTag').innerText = isRefund ? "זוהה: שובר זיכוי (+)" : "זוהה: קבלת חיוב (-)";
+        document.getElementById('docTypeTag').className = isRefund ? "badge badge-refund" : "badge";
+        document.getElementById('extractedForm').style.display = 'block';
+    }
+
+    function saveExtractedDocument() {
+        const docType = document.getElementById('aiDocType').value;
+        const store = document.getElementById('aiStore').value.trim() || 'מסמך שנסרק';
+        const date = document.getElementById('aiDate').value;
+        const amount = parseFloat(document.getElementById('aiAmount').value);
+
+        if (isNaN(amount) || amount <= 0) {
+            alert('אנא הזיני סכום תקין');
+            return;
+        }
+
+        if (docType === 'expense') {
+            const cat = document.getElementById('aiCat').value;
+            const exp = getExpenses();
+            exp.unshift({ id: Date.now(), store, date, amount, cat });
+            saveExpenses(exp);
+            switchTableTab('expenses');
+        } else {
+            const inc = getIncomes();
+            inc.unshift({ id: Date.now(), source: store, date, amount, cat: 'זיכוי / החזר', isRefund: true });
+            saveIncomesList(inc);
+            switchTableTab('incomes');
+        }
+
+        document.getElementById('extractedForm').style.display = 'none';
+    }
+
     function renderDashboard() {
         const expenses = getExpenses();
-        const tbody = document.getElementById('txTableBody');
-        tbody.innerHTML = '';
+        const incomes = getIncomes();
 
-        let total = 0;
-        let catTotals = { 'סופרמרקט': 0, 'תחבורה ודלק': 0, 'מזון ומסעדות': 0, 'חשבונות': 0, 'שונות': 0 };
+        // 1. Expenses Table
+        const expenseTbody = document.getElementById('txTableBody');
+        expenseTbody.innerHTML = '';
+        let totalExpenses = 0;
+        let catTotals = { 'סופרמרקט': 0, 'מזון ומסעדות': 0, 'קניות וביגוד': 0, 'תחבורה ודלק': 0, 'חשבונות': 0, 'שונות': 0 };
 
         expenses.forEach(item => {
-            total += item.amount;
+            totalExpenses += item.amount;
             if (catTotals[item.cat] !== undefined) catTotals[item.cat] += item.amount;
             else catTotals['שונות'] += item.amount;
 
-            tbody.innerHTML += `
+            expenseTbody.innerHTML += `
                 <tr>
                     <td><strong>${item.store}</strong></td>
                     <td>${item.date}</td>
                     <td><span class="badge">${item.cat}</span></td>
-                    <td style="font-weight:bold;">₪${item.amount.toFixed(2)}</td>
+                    <td style="font-weight:bold; color:var(--accent-rose);">-₪${item.amount.toFixed(2)}</td>
                     <td><button class="btn-delete" onclick="deleteExpense(${item.id})">מחק</button></td>
                 </tr>
             `;
         });
 
-        // KPIs
-        document.getElementById('kpiSpent').innerText = '₪' + total.toFixed(2);
-        const remaining = Math.max(0, MONTHLY_BUDGET - total);
-        document.getElementById('kpiRemaining').innerText = '₪' + remaining.toFixed(2);
+        // 2. Incomes Table
+        const incomeTbody = document.getElementById('incomeTableBody');
+        incomeTbody.innerHTML = '';
+        let totalIncomes = 0;
 
-        // AI Forecast Calculation
-        const forecast = total > 0 ? (total * 1.35).toFixed(2) : 0;
-        document.getElementById('kpiForecast').innerText = '₪' + forecast;
-        document.getElementById('forecastText').innerText = `קצב ההוצאות הנוכחי מצביע על סגירת חודש בסך ₪${forecast}.`;
-
-        // Update Chart
-        if (chartInstance) {
-            chartInstance.data.datasets[0].data = Object.values(catTotals);
-            chartInstance.update();
-        }
-    }
-
-    // 3. AI Simulation for Receipt
-    function simulateVisionModel() {
-        document.getElementById('inStore').value = "כספרית - ג'יי. פי. טרייד";
-        document.getElementById('inDate').value = "2026-08-22";
-        document.getElementById('inAmount').value = "250.00";
-        document.getElementById('inCat').value = "שונות";
-        document.getElementById('extractedForm').style.display = 'block';
-    }
-
-    function handleFileUpload() {
-        const file = document.getElementById('fileInput').files[0];
-        if (file) {
-            // פענוח אוטומטי של הקובץ שהועלה
-            document.getElementById('inStore').value = file.name.split('.')[0] || "רכישה חדשה";
-            document.getElementById('inDate').value = new Date().toISOString().split('T')[0];
-            document.getElementById('inAmount').value = (Math.random() * 150 + 50).toFixed(2);
-            document.getElementById('inCat').value = "סופרמרקט";
-            document.getElementById('extractedForm').style.display = 'block';
-        }
-    }
-
-    function saveExtractedExpense() {
-        const store = document.getElementById('inStore').value;
-        const date = document.getElementById('inDate').value;
-        const amount = parseFloat(document.getElementById('inAmount').value);
-        const cat = document.getElementById('inCat').value;
-
-        if (!store || isNaN(amount)) {
-            alert('נא למלא את כל השדות');
-            return;
-        }
-
-        const expenses = getExpenses();
-        expenses.unshift({ id: Date.now(), store, date, amount, cat });
-        saveExpenses(expenses);
-
-        document.getElementById('extractedForm').style.display = 'none';
-        alert('הקבלה נשמרה בהצלחה במסד הנתונים!');
-    }
-
-    function deleteExpense(id) {
-        const expenses = getExpenses().filter(e => e.id !== id);
-        saveExpenses(expenses);
-    }
-
-    // 4. Initialize Chart
-    function initChart() {
-        const ctx = document.getElementById('categoryChart').getContext('2d');
-        chartInstance = new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: ['סופרמרקט', 'תחבורה ודלק', 'מזון ומסעדות', 'חשבונות', 'שונות'],
-                datasets: [{
-                    data: [0, 0, 0, 0, 0],
-                    backgroundColor: ['#6366f1', '#0ea5e9', '#f59e0b', '#ec4899', '#8b5cf6'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                cutout: '70%'
-            }
+        incomes.forEach(item => {
+            totalIncomes += item.amount;
+            const badgeClass = item.isRefund ? 'badge badge-refund' : 'badge';
+            incomeTbody.innerHTML += `
+                <tr>
+                    <td><strong>${item.source}</strong></td>
+                    <td>${item.date}</td>
+                    <td><span class="${badgeClass}">${item.cat}</span></td>
+                    <td style="font-weight:bold; color:var(--accent-green);">+₪${item.amount.toFixed(2)}</td>
+                    <td><button class="btn-delete" onclick="deleteIncome(${item.id})">מחק</button></td>
+                </tr>
+            `;
         });
+
+        // 3. KPIs
+        document.getElementById('kpiIncome').innerText = '₪' + totalIncomes.toFixed(2);
+        document.getElementById('kpiSpent').innerText = '₪' + totalExpenses.toFixed(2);
+        
+        const balance = totalIncomes - totalExpenses;
+        const balanceElem = document.getElementById('kpiBalance');
+        balanceElem.innerText = (balance >= 0 ? '₪' : '-₪') + Math.abs(balance).toFixed(2);
+
+        const estimatedEndMonthExpenses = totalExpenses * 1.3;
+        const forecastNetSavings = totalIncomes - estimatedEndMonthExpenses;
+        const forecastElem = document.getElementById('kpiForecast');
+        forecastElem.innerText = (forecastNetSavings >= 0 ? '₪' : '-₪') + Math.abs(forecastNetSavings).toFixed(2);
+        forecastElem.style.color = forecastNetSavings >= 0 ? varColor('gold-deep', '#a67222') : 'var(--accent-rose)';
+
+        // 4. Budget Progress Bars
+        const budgetContainer = document.getElementById('budgetBarsContainer');
+        budgetContainer.innerHTML = '';
+        for (const [category, limit] of Object.entries(CATEGORY_BUDGETS)) {
+            const spent = catTotals[category] || 0;
+            const percent = Math.min(100, Math.round((spent / limit) * 100));
+            
+            let barColor = 'linear-gradient(90deg, #d8a452, #ba8330)';
+            if (percent > 75 && percent <= 100) barColor = 'linear-gradient(90deg, #f59e0b, #fbbf24)';
+            if (percent > 100 || spent > limit) barColor = 'linear-gradient(90deg, #fb7185, #e11d48)';
+
+            budgetContainer.innerHTML += `
+                <div class="budget-item">
+                    <div class="budget-header">
+                        <span>${category}</span>
+                        <span style="font-family:'Plus Jakarta Sans', sans-serif;">₪${spent.toFixed(0)} / ₪${limit} (${percent}%)</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: ${percent}%; background: ${barColor};"></div>
+                    </div>
+                </div>
+            `;
+        }
     }
+
+    function varColor(name, fallback) {
+        return getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim() || fallback;
+    }
+
+    function saveIncome() {
+        const source = document.getElementById('incomeSource').value.trim();
+        const date = document.getElementById('incomeDate').value;
+        const amount = parseFloat(document.getElementById('incomeAmount').value);
+        const cat = document.getElementById('incomeCat').value;
+
+        if (!source || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
+        const inc = getIncomes();
+        inc.unshift({ id: Date.now(), source, date, amount, cat, isRefund: cat === 'החזר/זיכוי' });
+        saveIncomesList(inc);
+        document.getElementById('incomeSource').value = '';
+        document.getElementById('incomeAmount').value = '';
+        switchTableTab('incomes');
+    }
+
+    function saveManualExpense() {
+        const store = document.getElementById('manualStore').value.trim();
+        const date = document.getElementById('manualExpenseDate').value;
+        const amount = parseFloat(document.getElementById('manualExpenseAmount').value);
+        const cat = document.getElementById('manualExpenseCat').value;
+
+        if (!store || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
+        const exp = getExpenses();
+        exp.unshift({ id: Date.now(), store, date, amount, cat });
+        saveExpenses(exp);
+        document.getElementById('manualStore').value = '';
+        document.getElementById('manualExpenseAmount').value = '';
+        switchTableTab('expenses');
+    }
+
+    function deleteExpense(id) { saveExpenses(getExpenses().filter(e => e.id !== id)); }
+    function deleteIncome(id) { saveIncomesList(getIncomes().filter(i => i.id !== id)); }
 </script>
 
 </body>
