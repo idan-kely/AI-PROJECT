@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="../static/css/style.css?v=3">
 </head>
 <body>
 
@@ -45,7 +45,10 @@
                 </svg>
             </div>
         </div>
-        <div style="font-size: 13px; color: var(--gold-deep); font-weight: 600;">ניהול תקציב, קבלות וחיזוי חכם</div>
+        <div class="header-actions">
+            <div class="header-tagline">ניהול תקציב, קבלות וחיזוי חכם</div>
+            <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="החלפת מצב תצוגה">☀️ מצב בהיר</button>
+        </div>
     </header>
 
     <div class="kpis">
@@ -95,7 +98,7 @@
                     
                     <div style="margin: 12px 0 8px 0; font-size: 12px; color: var(--gold-deep); font-weight: 600;">או הפעילי פענוח דמו מהיר בלייב:</div>
                     <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
-                        <button class="btn" style="background:#1c1918;" onclick="simulateVision('expense')">קבלת חיוב ("כספרית" ₪250)</button>
+                        <button class="btn btn-demo-expense" onclick="simulateVision('expense')">קבלת חיוב ("כספרית" ₪250)</button>
                         <button class="btn btn-refund" onclick="simulateVision('refund')">שובר זיכוי ("זארה זיכוי" ₪180)</button>
                     </div>
                 </div>
@@ -271,8 +274,8 @@
     </div>
 </div>
 
-<script type="module" src="../static/js/gemini.js"></script>
-<script src="../static/js/script.js"></script>
+<script type="module" src="../static/js/gemini.js?v=2"></script>
+<script src="../static/js/script.js?v=2"></script>
 
 </body>
 </html>

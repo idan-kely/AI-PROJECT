@@ -19,6 +19,7 @@ document.getElementById('manualExpenseDate').value = todayStr;
 document.getElementById('incomeDate').value = todayStr;
 
 window.onload = function() {
+    applySavedTheme();
     const storedGeminiKey = localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY);
     if (storedGeminiKey) {
         document.getElementById('geminiApiKey').value = storedGeminiKey;
@@ -42,6 +43,23 @@ window.onload = function() {
     }
     renderDashboard();
 };
+
+function applySavedTheme() {
+    const isLight = localStorage.getItem('spendly_theme') === 'light';
+    document.body.classList.toggle('light-mode', isLight);
+    updateThemeToggle(isLight);
+}
+
+function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-mode');
+    localStorage.setItem('spendly_theme', isLight ? 'light' : 'dark');
+    updateThemeToggle(isLight);
+}
+
+function updateThemeToggle(isLight) {
+    const toggle = document.getElementById('themeToggle');
+    if (toggle) toggle.innerText = isLight ? '🌙 מצב כהה' : '☀️ מצב בהיר';
+}
 
 function getExpenses() { return JSON.parse(localStorage.getItem(EXPENSES_STORAGE_KEY) || '[]'); }
 function getIncomes() { return JSON.parse(localStorage.getItem(INCOMES_STORAGE_KEY) || '[]'); }
