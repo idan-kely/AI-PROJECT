@@ -7,9 +7,30 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../static/css/style.css?v=4">
+    <link rel="stylesheet" href="../static/css/style.css?v=6">
 </head>
 <body>
+
+<!-- Modal להזנת מפתח API ראשוני במידה ולא שמור -->
+<div class="modal-overlay" id="apiKeyModal">
+    <div class="modal-card">
+        <div class="modal-icon">🔑</div>
+        <div class="modal-title" style="color: var(--gold-deep);">הגדרת מפתח Gemini API</div>
+        <div class="modal-desc">
+            כדי לאפשר סריקת קבלות אוטומטית וזיהוי נתונים חכם בעזרת AI, הזיני את מפתח ה-API שלך.
+            <div style="font-size: 12px; margin-top: 6px; color: var(--text-muted);">
+                המפתח נשמר מקומית בדפדפן שלך בלבד (ב-localStorage) ולא משותף עם שום שרת חיצוני.
+            </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 16px;">
+            <input type="password" id="modalApiKeyInput" placeholder="הדביקי את המפתח כאן (AIza...)" style="direction: ltr; text-align: left;">
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn" style="flex: 1;" onclick="saveKeyFromModal()">שמור והמשך</button>
+            <button class="btn" style="background: #4b5563; flex: 1;" onclick="closeApiKeyModal()">אולי אחר כך</button>
+        </div>
+    </div>
+</div>
 
 <!-- Interactive Popup Modal for Exceeded Budget -->
 <div class="modal-overlay" id="exceededModal">
@@ -88,7 +109,7 @@
                         <button class="btn" type="button" onclick="saveGeminiKey()">שמור מקומית</button>
                         <button class="btn" type="button" style="background:#6b7280;" onclick="clearGeminiKey()">נקה</button>
                     </div>
-                    <div class="gemini-key-note">המפתח נשמר רק ב-localStorage בדפדפן שלך ונשלח ישירות ל-Google Gemini בעת סריקה. הוא לא נשלח לשרת של SPENDLY. אל תשמרי מפתח במחשב משותף.</div>
+                    <div class="gemini-key-note">המפתח נשמר רק ב-localStorage בדפדפן שלך ונשלח ישירות ל-Google Gemini בעת סריקה. הוא לא נשלח לשרת של SPENDLY.</div>
                     <div class="gemini-key-state" id="geminiKeyState"></div>
                 </div>
                 <div class="upload-dropzone">
@@ -207,7 +228,6 @@
 
         <!-- Master Target, AI Insights & Expenses Donut Chart -->
         <div class="card">
-            <!-- Master Overall Budget Slider Only -->
             <div class="master-budget-box" id="masterBudgetBox">
                 <div class="budget-header">
                     <span style="font-size:14px; font-weight:800;">👑 יעד תקציב חודשי כולל</span>
@@ -274,8 +294,8 @@
     </div>
 </div>
 
-<script type="module" src="../static/js/gemini.js?v=2"></script>
-<script src="../static/js/script.js?v=2"></script>
+<!-- סקריפט ראשי יחיד ויציב -->
+<script src="../static/js/script.js?v=6"></script>
 
 </body>
 </html>
