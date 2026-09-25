@@ -148,7 +148,12 @@ Return ONLY the JSON object.`;
         }
     };
 
-    let candidateModels = ['gemini-2.5-flash-lite-preview-02-05', 'gemini-3.8-flash'];
+    let candidateModels = [
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash'
+    ];
     try {
         const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
         if (listRes.ok) {
@@ -162,7 +167,7 @@ Return ONLY the JSON object.`;
             }
         }
     } catch (e) {
-        console.warn('Could not list models, fallback to defaults', e);
+        console.warn('Could not list models, falling back to default Gemini models.', e);
     }
 
     let lastError = null;
@@ -398,6 +403,25 @@ function saveManualExpense() {
 
 function deleteExpense(id) { saveExpenses(getExpenses().filter(e => e.id !== id)); }
 function deleteIncome(id) { saveIncomesList(getIncomes().filter(i => i.id !== id)); }
+
+function resetAllTransactions() {
+    const confirmed = window.confirm('האם למחוק את כל ההוצאות והזיכויים? פעולה זו לא תשפיע על יעד התקציב הנוכחי.');
+    if (!confirmed) return;
+
+    localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify([]));
+    localStorage.setItem(INCOMES_STORAGE_KEY, JSON.stringify([]));
+
+    const alertBanner = document.getElementById('globalAlertBanner');
+    if (alertBanner) {
+        alertBanner.style.display = 'none';
+        alertBanner.innerHTML = '';
+    }
+
+    const exceededModal = document.getElementById('exceededModal');
+    if (exceededModal) exceededModal.style.display = 'none';
+
+    renderDashboard();
+}
 
 /* === רינדור הדשבורד, גרף ותובנות === */
 
