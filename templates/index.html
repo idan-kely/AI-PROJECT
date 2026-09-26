@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../static/css/style.css?v=6">
+    <link rel="stylesheet" href="../static/css/style.css?v=7">
 </head>
 <body>
 
@@ -72,6 +72,15 @@
             <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="החלפת מצב תצוגה">☀️ מצב בהיר</button>
         </div>
     </header>
+
+    <nav class="month-navigation" aria-label="בחירת חודש">
+        <button type="button" class="month-nav-btn" onclick="changeMonth(-1)" aria-label="לחודש הקודם">‹</button>
+        <div class="month-navigation-label">
+            <span>תצוגת חודש</span>
+            <strong id="selectedMonthLabel"></strong>
+        </div>
+        <button type="button" class="month-nav-btn" onclick="changeMonth(1)" aria-label="לחודש הבא">›</button>
+    </nav>
 
     <div class="kpis">
         <div class="card kpi-card">
@@ -296,7 +305,7 @@
 </div>
 
 <!-- סקריפט ראשי יחיד ויציב -->
-<script src="../static/js/script.js?v=6"></script>
+<script src="../static/js/script.js?v=7"></script>
 
 </body>
 </html>

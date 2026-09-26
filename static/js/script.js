@@ -1,6 +1,8 @@
 const EXPENSES_STORAGE_KEY = 'spendly_white_expenses';
 const INCOMES_STORAGE_KEY = 'spendly_white_incomes';
 const TOTAL_BUDGET_STORAGE_KEY = 'spendly_total_budget_limit';
+const MONTHLY_BUDGETS_STORAGE_KEY = 'spendly_monthly_budget_limits';
+const SELECTED_MONTH_STORAGE_KEY = 'spendly_selected_month';
 const GEMINI_API_KEY_STORAGE_KEY = 'spendly_gemini_api_key';
 const DEFAULT_TOTAL_BUDGET = 4500;
 
@@ -15,12 +17,15 @@ const CATEGORY_COLORS = {
 
 const today = new Date();
 const todayStr = today.toISOString().split('T')[0];
+let selectedMonthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
 
 window.onload = function() {
     const manualDateInput = document.getElementById('manualExpenseDate');
     const incomeDateInput = document.getElementById('incomeDate');
     if (manualDateInput) manualDateInput.value = todayStr;
     if (incomeDateInput) incomeDateInput.value = todayStr;
+    const savedMonth = localStorage.getItem(SELECTED_MONTH_STORAGE_KEY);
+    if (savedMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(savedMonth)) selectedMonthKey = savedMonth;
 
     applySavedTheme();
     checkInitialApiKey();
@@ -41,6 +46,7 @@ window.onload = function() {
     if (!localStorage.getItem(TOTAL_BUDGET_STORAGE_KEY)) {
         localStorage.setItem(TOTAL_BUDGET_STORAGE_KEY, DEFAULT_TOTAL_BUDGET.toString());
     }
+    updateMonthLabel();
     renderDashboard();
 };
 
@@ -293,7 +299,38 @@ function updateThemeToggle(isLight) {
 
 function getExpenses() { return JSON.parse(localStorage.getItem(EXPENSES_STORAGE_KEY) || '[]'); }
 function getIncomes() { return JSON.parse(localStorage.getItem(INCOMES_STORAGE_KEY) || '[]'); }
-function getTotalBudget() { return parseInt(localStorage.getItem(TOTAL_BUDGET_STORAGE_KEY) || DEFAULT_TOTAL_BUDGET); }
+function getTotalBudget() {
+    const monthlyBudgets = JSON.parse(localStorage.getItem(MONTHLY_BUDGETS_STORAGE_KEY) || '{}');
+    return parseInt(monthlyBudgets[selectedMonthKey] ?? localStorage.getItem(TOTAL_BUDGET_STORAGE_KEY) ?? DEFAULT_TOTAL_BUDGET);
+}
+
+function updateMonthLabel() {
+    const [year, month] = selectedMonthKey.split('-').map(Number);
+    const label = document.getElementById('selectedMonthLabel');
+    if (label) label.innerText = new Date(year, month - 1, 1).toLocaleDateString('he-IL', { month: 'long', year: 'numeric' });
+}
+
+function setSelectedMonth(monthKey, shouldRender = true) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) return;
+    selectedMonthKey = monthKey;
+    localStorage.setItem(SELECTED_MONTH_STORAGE_KEY, selectedMonthKey);
+    updateMonthLabel();
+    const [year, month] = selectedMonthKey.split('-').map(Number);
+    const isCurrentMonth = selectedMonthKey === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const defaultDay = isCurrentMonth ? Math.min(today.getDate(), new Date(year, month, 0).getDate()) : 1;
+    const defaultDate = `${selectedMonthKey}-${String(defaultDay).padStart(2, '0')}`;
+    const manualDateInput = document.getElementById('manualExpenseDate');
+    const incomeDateInput = document.getElementById('incomeDate');
+    if (manualDateInput) manualDateInput.value = defaultDate;
+    if (incomeDateInput) incomeDateInput.value = defaultDate;
+    if (shouldRender) renderDashboard();
+}
+
+function changeMonth(offset) {
+    const [year, month] = selectedMonthKey.split('-').map(Number);
+    const nextMonth = new Date(year, month - 1 + offset, 1);
+    setSelectedMonth(`${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, '0')}`);
+}
 
 function saveExpenses(exp, checkAlert = false) {
     localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(exp));
@@ -306,7 +343,9 @@ function saveIncomesList(inc) {
 }
 
 function updateTotalBudget(newVal) {
-    localStorage.setItem(TOTAL_BUDGET_STORAGE_KEY, newVal.toString());
+    const monthlyBudgets = JSON.parse(localStorage.getItem(MONTHLY_BUDGETS_STORAGE_KEY) || '{}');
+    monthlyBudgets[selectedMonthKey] = Number(newVal);
+    localStorage.setItem(MONTHLY_BUDGETS_STORAGE_KEY, JSON.stringify(monthlyBudgets));
     renderDashboard();
 }
 
@@ -357,7 +396,8 @@ function saveExtractedDocument() {
     const store = document.getElementById('aiStore').value.trim() || 'מסמך שנסרק';
     const date = document.getElementById('aiDate').value;
     const amount = parseFloat(document.getElementById('aiAmount').value);
-    if (isNaN(amount) || amount <= 0) { alert('אנא הזיני סכום תקין'); return; }
+    if (!date || isNaN(amount) || amount <= 0) { alert('אנא הזיני תאריך וסכום תקינים'); return; }
+    setSelectedMonth(date.slice(0, 7), false);
     if (docType === 'expense') {
         const cat = document.getElementById('aiCat').value;
         const exp = getExpenses();
@@ -378,7 +418,8 @@ function saveIncome() {
     const date = document.getElementById('incomeDate').value;
     const amount = parseFloat(document.getElementById('incomeAmount').value);
     const cat = document.getElementById('incomeCat').value;
-    if (!source || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
+    if (!source || !date || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
+    setSelectedMonth(date.slice(0, 7), false);
     const inc = getIncomes();
     inc.push({ id: Date.now(), source, date, amount, cat, isRefund: cat === 'החזר/זיכוי' });
     saveIncomesList(inc);
@@ -392,7 +433,8 @@ function saveManualExpense() {
     const date = document.getElementById('manualExpenseDate').value;
     const amount = parseFloat(document.getElementById('manualExpenseAmount').value);
     const cat = document.getElementById('manualExpenseCat').value;
-    if (!store || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
+    if (!store || !date || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
+    setSelectedMonth(date.slice(0, 7), false);
     const exp = getExpenses();
     exp.push({ id: Date.now(), store, date, amount, cat });
     saveExpenses(exp, true);
@@ -426,8 +468,8 @@ function resetAllTransactions() {
 /* === רינדור הדשבורד, גרף ותובנות === */
 
 function renderDashboard(checkAlert = false) {
-    const expenses = getExpenses();
-    const incomes = getIncomes();
+    const expenses = getExpenses().filter(item => item.date && item.date.slice(0, 7) === selectedMonthKey);
+    const incomes = getIncomes().filter(item => item.date && item.date.slice(0, 7) === selectedMonthKey);
     const totalBudgetLimit = getTotalBudget();
     
     expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -488,7 +530,7 @@ function renderDashboard(checkAlert = false) {
         document.getElementById('masterBudgetSlider').value = totalBudgetLimit;
         document.getElementById('masterBudgetDisplay').innerText = `₪${totalBudgetLimit}`;
 
-        renderInsights(totalExpenses, totalBudgetLimit, catTotals, totalIncomes);
+        renderInsights(totalExpenses, totalBudgetLimit, catTotals, totalIncomes, selectedMonthKey);
         renderExpensesDonut(totalExpenses, catTotals);
     }
 }
@@ -519,11 +561,13 @@ function renderExpensesDonut(total, catTotals) {
     legend.innerHTML = legendHtml;
 }
 
-function renderInsights(spent, limit, catTotals, incomes) {
+function renderInsights(spent, limit, catTotals, incomes, monthKey) {
     const container = document.getElementById('insightsContainer');
     const diff = limit - spent;
-    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-    const daysRemaining = Math.max(1, daysInMonth - today.getDate());
+    const [year, month] = monthKey.split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const isCurrentMonth = monthKey === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const daysRemaining = isCurrentMonth ? Math.max(1, daysInMonth - today.getDate()) : daysInMonth;
     let topCat = 'שונות';
     let maxVal = 0;
     for (const [cat, val] of Object.entries(catTotals)) {
@@ -531,7 +575,7 @@ function renderInsights(spent, limit, catTotals, incomes) {
     }
     let itemsHtml = diff < 0
         ? `<div class="insight-item"><span>🚨</span><div><strong>חריגה מהיעד:</strong> הוצאת <strong>₪${Math.abs(diff).toFixed(0)}</strong> מעבר לתקציב. מומלץ להקפיא הוצאות שאינן חיוניות עד סוף החודש.</div></div>`
-        : `<div class="insight-item"><span>🎯</span><div><strong>סטטוס יעד:</strong> נותרו לך עוד <strong>₪${diff.toFixed(0)}</strong> לניצול החודש. תקציב יומי מומלץ עד סוף החודש (${daysRemaining} ימים): <strong>₪${(diff / daysRemaining).toFixed(0)} ליום</strong>.</div></div>`;
+        : `<div class="insight-item"><span>🎯</span><div><strong>סטטוס יעד:</strong> נותרו לך עוד <strong>₪${diff.toFixed(0)}</strong> לניצול החודש. ${isCurrentMonth ? `תקציב יומי מומלץ עד סוף החודש (${daysRemaining} ימים): <strong>₪${(diff / daysRemaining).toFixed(0)} ליום</strong>.` : ''}</div></div>`;
     
     if (maxVal > 0) {
         const potentialMonthlySaving = (maxVal * 0.15).toFixed(0);
