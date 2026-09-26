@@ -16,12 +16,16 @@ const CATEGORY_COLORS = {
 };
 
 const today = new Date();
-const todayStr = today.toISOString().split('T')[0];
+const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 let selectedMonthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
 
 window.onload = function() {
+    const aiDateInput = document.getElementById('aiDate');
     const manualDateInput = document.getElementById('manualExpenseDate');
     const incomeDateInput = document.getElementById('incomeDate');
+    if (aiDateInput) aiDateInput.max = todayStr;
+    if (manualDateInput) manualDateInput.max = todayStr;
+    if (incomeDateInput) incomeDateInput.max = todayStr;
     if (manualDateInput) manualDateInput.value = todayStr;
     if (incomeDateInput) incomeDateInput.value = todayStr;
     const savedMonth = localStorage.getItem(SELECTED_MONTH_STORAGE_KEY);
@@ -299,6 +303,13 @@ function updateThemeToggle(isLight) {
 
 function getExpenses() { return JSON.parse(localStorage.getItem(EXPENSES_STORAGE_KEY) || '[]'); }
 function getIncomes() { return JSON.parse(localStorage.getItem(INCOMES_STORAGE_KEY) || '[]'); }
+function isAllowedTransactionDate(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > todayStr) return false;
+    const [year, month, day] = date.split('-').map(Number);
+    const parsedDate = new Date(year, month - 1, day);
+    return parsedDate.getFullYear() === year && parsedDate.getMonth() === month - 1 && parsedDate.getDate() === day;
+}
+
 function getTotalBudget() {
     const monthlyBudgets = JSON.parse(localStorage.getItem(MONTHLY_BUDGETS_STORAGE_KEY) || '{}');
     return parseInt(monthlyBudgets[selectedMonthKey] ?? localStorage.getItem(TOTAL_BUDGET_STORAGE_KEY) ?? DEFAULT_TOTAL_BUDGET);
@@ -316,9 +327,11 @@ function setSelectedMonth(monthKey, shouldRender = true) {
     localStorage.setItem(SELECTED_MONTH_STORAGE_KEY, selectedMonthKey);
     updateMonthLabel();
     const [year, month] = selectedMonthKey.split('-').map(Number);
-    const isCurrentMonth = selectedMonthKey === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const currentMonthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const isCurrentMonth = selectedMonthKey === currentMonthKey;
+    const isFutureMonth = selectedMonthKey > currentMonthKey;
     const defaultDay = isCurrentMonth ? Math.min(today.getDate(), new Date(year, month, 0).getDate()) : 1;
-    const defaultDate = `${selectedMonthKey}-${String(defaultDay).padStart(2, '0')}`;
+    const defaultDate = isFutureMonth ? '' : `${selectedMonthKey}-${String(defaultDay).padStart(2, '0')}`;
     const manualDateInput = document.getElementById('manualExpenseDate');
     const incomeDateInput = document.getElementById('incomeDate');
     if (manualDateInput) manualDateInput.value = defaultDate;
@@ -396,7 +409,8 @@ function saveExtractedDocument() {
     const store = document.getElementById('aiStore').value.trim() || 'מסמך שנסרק';
     const date = document.getElementById('aiDate').value;
     const amount = parseFloat(document.getElementById('aiAmount').value);
-    if (!date || isNaN(amount) || amount <= 0) { alert('אנא הזיני תאריך וסכום תקינים'); return; }
+    if (!isAllowedTransactionDate(date)) { alert('ניתן להזין תאריך עד היום בלבד'); return; }
+    if (isNaN(amount) || amount <= 0) { alert('אנא הזיני תאריך וסכום תקינים'); return; }
     setSelectedMonth(date.slice(0, 7), false);
     if (docType === 'expense') {
         const cat = document.getElementById('aiCat').value;
@@ -418,7 +432,8 @@ function saveIncome() {
     const date = document.getElementById('incomeDate').value;
     const amount = parseFloat(document.getElementById('incomeAmount').value);
     const cat = document.getElementById('incomeCat').value;
-    if (!source || !date || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
+    if (!isAllowedTransactionDate(date)) { alert('ניתן להזין תאריך עד היום בלבד'); return; }
+    if (!source || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
     setSelectedMonth(date.slice(0, 7), false);
     const inc = getIncomes();
     inc.push({ id: Date.now(), source, date, amount, cat, isRefund: cat === 'החזר/זיכוי' });
@@ -433,7 +448,8 @@ function saveManualExpense() {
     const date = document.getElementById('manualExpenseDate').value;
     const amount = parseFloat(document.getElementById('manualExpenseAmount').value);
     const cat = document.getElementById('manualExpenseCat').value;
-    if (!store || !date || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
+    if (!isAllowedTransactionDate(date)) { alert('ניתן להזין תאריך עד היום בלבד'); return; }
+    if (!store || isNaN(amount) || amount <= 0) { alert('אנא הזיני פרטים תקינים'); return; }
     setSelectedMonth(date.slice(0, 7), false);
     const exp = getExpenses();
     exp.push({ id: Date.now(), store, date, amount, cat });
